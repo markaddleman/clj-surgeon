@@ -89,7 +89,8 @@
 (defn- run-launcher
   [runtime args]
   (let [{:keys [out err exit]}
-        (apply proc/shell {:out :string :err :string :continue true}
+        (apply proc/shell {:out :string :err :string :continue true
+                          :extra-env {"CLJ_SURGEON_USAGE_LOG" "off"}}
                (concat (launcher-argv runtime) args))]
     {:out out :err err :exit exit}))
 

@@ -13,9 +13,10 @@
    else is ok."
   [result]
   (let [m (if (map? result) result {})]
-    {:outcome (cond (:exception m) "error" (or (some? (:error m)) (some? (:error-type m))) "refused" :else "ok")
+    {:outcome (cond (:exception m) "error" (or (some? (:error m)) (some? (:error-type m)) (= :probe-failed (:state m))) "refused" :else "ok")
      :code (cond (keyword? (:error-type m)) (name (:error-type m))
-                 (:exception m) "exception")}))
+                 (:exception m) "exception"
+                 (= :probe-failed (:state m)) "probe-failed")}))
 (defn agent-kind
   "An empty variable counts as unset."
   [env]

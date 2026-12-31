@@ -359,8 +359,9 @@
         (is (= :outside-retained-evidence (:reason r)) (pr-str r)))
       (finally (java.nio.file.Files/deleteIfExists outside)))))
 
-;; Tests of a script whose own shebang is bb. The JVM never runs the script, so
-;; a JVM load failure is accounted for here, by name, when bb passes.
+;; Tests of a script whose own shebang is bb. It calls a private var, which bb
+;; permits and the JVM compiler refuses. Only that JVM load failure is accounted
+;; for here, by name, and only when bb passes.
 (def ^:private bb-script-tests
   '{split-closure-probe-test "bin/split-closure-probe"})
 
@@ -424,6 +425,8 @@
                                (= :bb (lm/namespace-runtimes n))
                                (= #{:jvm} (set (keys (:controls refusal))))
                                (= :load-failed (get-in controls [:jvm :status]))
+                               (= "var: #'clj-surgeon.analyze/top-level-forms is not public"
+                                  (last (get-in controls [:jvm :causes])))
                                (= [:passed 0] ((juxt :status :exit) (:bb controls)))
                                (pos? (get-in controls [:bb :result :test] 0)))]
       (when (= :bb-ineligible (:state state))

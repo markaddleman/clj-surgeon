@@ -76,7 +76,7 @@
           (spit config-file (pr-str {:verification-profiles {"unit" {:proof :warm :gate :background
                                                                      :commands [["bb" "-e" (str "(loop [] (when-not (.exists (java.io.File. " (pr-str release-path) ")) (Thread/sleep 20) (recur)))")] ["/usr/bin/printf" "done"]]
                                                                      :timeout-ms 10000}}}))
-          (let [process (shell/sh "bb" "--classpath" (str (.getAbsoluteFile (io/file "src"))) "-e" code)
+          (let [process (shell/sh "env" "CLJ_SURGEON_USAGE_LOG=off" "bb" "--classpath" (str (.getAbsoluteFile (io/file "src"))) "-e" code)
                 r (when (zero? (:exit process)) (edn/read-string (:out process)))]
             (is (= 0 (:exit process)) (pr-str process))
             (is (= "committed-probe-only" (:state r)) (pr-str r))
@@ -88,13 +88,13 @@
                 (spit release-path "continue")
                 (loop [] (when (and (not (.exists (io/file (:closure_receipt r)))) (< (System/currentTimeMillis) deadline))
                            (Thread/sleep 20) (recur)))
-                (let [result (shell/sh "bb" "--classpath" (str (.getAbsoluteFile (io/file "src")))
+                (let [result (shell/sh "env" "CLJ_SURGEON_USAGE_LOG=off" "bb" "--classpath" (str (.getAbsoluteFile (io/file "src")))
                                "-m" "clj-surgeon.core" ":op" ":proof-status" ":receipt" (:receipt_path r))]
                   (is (= 0 (:exit result)) (pr-str result))
                   (is (= "complete" (:state (edn/read-string (:out result))))))
                 (is (= original (slurp (:receipt_path r))))
                 (spit (io/file root "src/app/changed.clj") "(ns app.changed)\n")
-                (let [result (shell/sh "bb" "--classpath" (str (.getAbsoluteFile (io/file "src")))
+                (let [result (shell/sh "env" "CLJ_SURGEON_USAGE_LOG=off" "bb" "--classpath" (str (.getAbsoluteFile (io/file "src")))
                                "-m" "clj-surgeon.core" ":op" ":proof-status" ":receipt" (:receipt_path r))]
                   (is (pos? (:exit result)))
                   (is (= "stale" (:state (edn/read-string (:out result)))))))))
@@ -108,7 +108,7 @@
             current (gate/current-hash root ["src" "test"])
             argv ["/usr/bin/setsid" "/usr/bin/bb" "-m" "clj-surgeon.split-proof-gate"]
             started "2026-09-08T00:00:00Z"
-            cli #(shell/sh "bb" "--classpath" (str (.getAbsoluteFile (io/file "src")))
+            cli #(shell/sh "env" "CLJ_SURGEON_USAGE_LOG=off" "bb" "--classpath" (str (.getAbsoluteFile (io/file "src")))
                    "-m" "clj-surgeon.core" ":op" ":proof-status" ":receipt" (str %))]
         (try
           (doseq [[kind candidate closure? expected-state expected-error]

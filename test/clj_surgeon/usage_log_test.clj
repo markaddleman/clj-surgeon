@@ -18,6 +18,8 @@
 (deftest outcomes
   (is (= {:outcome "ok" :code nil} (u/outcome-of {})))
   (is (= {:outcome "ok" :code nil} (u/outcome-of "text")))
+  (is (= {:outcome "refused" :code "probe-failed"} (u/outcome-of {:state :probe-failed}))
+      "the CLI exits 1 on a failed probe")
   (is (= {:outcome "refused" :code "missing-arguments"}
          (u/outcome-of {:error-type :missing-arguments})))
   (is (= {:outcome "error" :code "broken"}

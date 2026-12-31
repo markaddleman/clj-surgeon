@@ -82,7 +82,8 @@
                    :jvm ["java" "-cp" (System/getProperty "java.class.path")
                          "clojure.main" "-m" "clj-surgeon.core"])
         {:keys [out err exit]}
-        (apply proc/shell {:out :string :err :string :continue true}
+        (apply proc/shell {:out :string :err :string :continue true
+                          :extra-env {"CLJ_SURGEON_USAGE_LOG" "off"}}
                (concat launcher args))]
     {:out out :err err :exit exit
      :parsed (try (edn/read-string out) (catch Exception _ nil))}))

@@ -12,7 +12,7 @@ on:
       - 'Makefile'
       - '.github/workflows/bench-harness.yml'
   push:
-    branches: [main]
+    branches: [main, MCP/main]
     paths:
       - 'bench/**'
       - 'Makefile'

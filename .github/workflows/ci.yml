@@ -8,7 +8,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, MCP/main]
 
 permissions:
   contents: read
@@ -72,5 +72,13 @@ jobs:
       # tool cache, so the verify tests see a bare name unless it is also reachable at /usr/local/bin.
       - name: Expose clj-kondo where the project's resolver looks
         run: sudo ln -sf "$(command -v clj-kondo)" /usr/local/bin/clj-kondo && /usr/local/bin/clj-kondo --version
+      # The fork's proof profiles resolve bb in the same fixed directories, and its installed CLI needs the analyzer gate.
+      - name: Expose bb and install the clj-kondo admission gate
+        run: |
+          sudo ln -sf "$HOME/.local/bin/bb" /usr/local/bin/bb
+          make install-clj-kondo-admission
+      # The suites refuse a scratch directory under /tmp.
       - name: Canonical gate (the product's tests)
+        env:
+          TMPDIR: /var/tmp
         run: make test-product
