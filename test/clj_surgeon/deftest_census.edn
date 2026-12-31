@@ -917,6 +917,7 @@
   clj-surgeon.ls-tree-test/refs-fixture-file-and-form-name-the-same-var-as-sym
   clj-surgeon.ls-tree-test/refs-fixture-include-tests-false-leaves-test-files-out
   clj-surgeon.ls-tree-test/refs-is-a-registered-read-only-op
+  clj-surgeon.ls-tree-test/refs-names-a-file-whose-syntax-error-can-hide-references
   clj-surgeon.ls-tree-test/refs-ns-of-source-reads-the-first-ns-form
   clj-surgeon.ls-tree-test/refs-parse-sym-splits-namespace-and-name
   clj-surgeon.ls-tree-test/refs-refusals-are-typed
@@ -2437,6 +2438,7 @@
   clj-surgeon.show-form-test/agent-facing-surfaces-do-not-drift
   clj-surgeon.show-form-test/cat-sym-keeps-the-guards
   clj-surgeon.show-form-test/cat-sym-reads-one-qualified-symbol-without-a-file
+  clj-surgeon.show-form-test/cat-sym-reads-only-the-file-that-declares-the-namespace
   clj-surgeon.show-form-test/cat-sym-unknown-name-lists-the-forms-of-the-namespace
   clj-surgeon.show-form-test/cat-sym-unknown-namespace-names-close-namespaces
   clj-surgeon.show-form-test/cat-syms-read-several-symbols-in-one-and-two-files

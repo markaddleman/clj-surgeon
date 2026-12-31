@@ -1815,6 +1815,11 @@ or `project.clj` like `:ls-tree`, and adds the `test` and `tests` directories
 unless `:include-tests false`. Only files that contain the var name go to
 kondo. It needs `clj-kondo` on the `PATH`.
 
+Two kinds of use are not listed: a qualified use in a file that does not
+`require` the namespace, and files that the project's own clj-kondo config
+excludes. When a file has a syntax error, the compact output ends with an `Incomplete`
+line that names it.
+
 #### `:ls-deps` — Transitive dependency tree
 
 ```bash

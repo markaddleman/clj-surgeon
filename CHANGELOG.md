@@ -112,6 +112,11 @@ is cut.
 
 ### Fixed
 
+- `:cat :sym` reads only the file whose `ns` form names the namespace. It matched the end of the path, so
+  `util.str/go` could print a form of `solo.util.str`.
+
+- `:refs` names the files whose syntax errors can hide references.
+
 - Namespace split caller requires replace the retired entry at its exact position,
   including unsorted host groups. A live workspace nREPL now runs affected reloads
   and tests before cold verification, rolling back immediately on probe failure.

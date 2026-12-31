@@ -103,7 +103,7 @@
 (defn format-compact
   "Compact text: one line per reference, then one total line.
    `context` maps [file line] to the source line; used when present."
-  [refs {:keys [sym definition dir]} context]
+  [refs {:keys [sym definition dir unreadable]} context]
   (let [files (count (distinct (map :file refs)))
         lines (mapcat (fn [{:keys [file line ns form kind] :as r}]
                         (cons (str file ":" line " " ns "/" form " " (name kind))
@@ -114,7 +114,9 @@
                    " to " sym " in " files " file" (when (not= 1 files) "s")
                    (if definition
                      (str "; defined at " (:file definition) ":" (:line definition))
-                     (str "; no definition found under " dir)))]
+                     (str "; no definition found under " dir))
+                   (when (seq unreadable)
+                     (str "\nIncomplete: syntax errors may hide references in " (str/join ", " unreadable))))]
     (str/join "\n" (concat lines [total]))))
 
 ;; ============================================================
@@ -125,6 +127,7 @@
 
 (def ^:private kondo-config
   (pr-str {:output {:format :edn :canonical-paths false}
+           :linters {:syntax {:level :error}}
            :analysis {:var-usages true :var-definitions true}}))
 
 (defn- refuse [error-type message & {:as extra}]
@@ -150,14 +153,17 @@
       (refuse :analysis-failed "clj-kondo did not finish the analysis"
               :exit (:exit result) :diagnostic (str/trim (str (:err result))))
       :else
-      (try (:analysis (edn/read-string (:out result)))
+      (try (let [{:keys [analysis findings]} (edn/read-string (:out result))]
+             (assoc analysis :syntax-error-files
+                    (vec (distinct (keep #(when (= :syntax (:type %)) (:filename %)) findings)))))
            (catch Exception e
              (refuse :analysis-invalid
                      (str "clj-kondo returned output that is not EDN: " (ex-message e))))))))
 
 (defn- merge-analyses [analyses]
   {:var-usages (vec (mapcat :var-usages analyses))
-   :var-definitions (vec (mapcat :var-definitions analyses))})
+   :var-definitions (vec (mapcat :var-definitions analyses))
+   :syntax-error-files (vec (mapcat :syntax-error-files analyses))})
 
 (defn- context-lines
   "Map of [file line] to the trimmed source line, for the refs."
@@ -175,7 +181,9 @@
 (defn find-refs
   "Find the references of `target` (`{:ns :name}`) in `files` (absolute paths).
    `opts`: `:dir` absolute root, `:format` `:compact` or `:edn`, `:context`.
-   Returns a string (compact), a vector (edn) or a refusal map."
+   Returns a string (compact), a vector (edn) or a refusal map. A file with a
+   syntax error can hide references: the compact text names it, and the vector
+   carries it as `:incomplete-files` metadata."
   [{:keys [dir context] output-format :format :or {output-format :compact}} target files]
   (let [candidates (filterv #(candidate-source? (:name target) (slurp %)) files)
         analyses (map #(run-kondo! dir %) (partition-all kondo-chunk-size candidates))]
@@ -190,8 +198,9 @@
                    refs)
             defn-site (some-> (definition analysis (:ns target) (:name target)) rel)]
         (if (= :edn output-format)
-          refs
+          (with-meta refs {:incomplete-files (mapv #(relativize dir %) (:syntax-error-files analysis))})
           (format-compact refs {:sym (str (:ns target) "/" (:name target))
                                 :definition defn-site
-                                :dir dir}
+                                :dir dir
+                                :unreadable (map #(relativize dir %) (:syntax-error-files analysis))}
                           ctx))))))
