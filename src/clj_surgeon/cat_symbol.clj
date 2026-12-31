@@ -1,5 +1,5 @@
 (ns clj-surgeon.cat-symbol
-  "Read one exact top-level form by its qualified symbol (`my.ns/my-fn`).
+  "Read exact top-level forms by qualified symbol (`my.ns/my-fn`).
 
    The path rule (`my.ns-x` -> `my/ns_x.clj`) picks candidate files, and the
    `ns` form of the file must name the namespace. The read itself is
@@ -42,15 +42,49 @@
        :namespace ns-name
        :files hits})))
 
-(defn show
-  "Read the form named by `:sym` from `files`, the sources found under :dir."
-  [{:keys [sym] :as opts} files]
+(defn- resolve-symbol
+  "{:file F :name N} or an error map for one requested value."
+  [sym files]
   (let [s (when (or (symbol? sym) (string? sym)) (symbol sym))]
-    (if-not (and s (namespace s) (seq (name s)))
+    (if (and s (namespace s) (seq (name s)))
+      (assoc (locate-namespace (namespace s) files) :symbol s :name (symbol (name s)))
       {:error (str "Not a qualified symbol (expected my.ns/my-fn): " (pr-str sym))
-       :error-type :invalid-symbol}
-      (let [{:keys [file] :as located} (locate-namespace (namespace s) files)]
-        (if (:error located)
-          located
-          (show-form/show (merge (select-keys opts [:platform])
-                                 {:file file :form (symbol (name s))})))))))
+       :error-type :invalid-symbol})))
+
+(defn- read-resolved
+  "One file is one read in request order; several files are one all-or-nothing read."
+  [resolved platform]
+  (let [by-file (group-by :file resolved)
+        order (distinct (map :file resolved))
+        reads (mapv #(merge platform {:file % :forms (mapv :name (by-file %))}) order)]
+    (if (= 1 (count reads))
+      (show-form/show (first reads))
+      (show-form/show {:spec {:reads reads
+                              :expect {:file-count (count reads)
+                                       :form-count (count resolved)}}}))))
+
+(defn show
+  "Read the form named by `:sym`, or the forms named by `:syms`, from `files`,
+   the sources found under :dir."
+  [{:keys [sym syms] :as opts} files]
+  (let [platform (select-keys opts [:platform])]
+    (cond
+      (not (contains? opts :syms))
+      (let [{:keys [file] :as one} (resolve-symbol sym files)]
+        (if (:error one) one (show-form/show (merge platform {:file file :form (:name one)}))))
+
+      (contains? opts :sym)
+      {:error "Supply :sym or :syms, not both" :error-type :conflicting-read-inputs}
+
+      (not (and (vector? syms) (seq syms)))
+      {:error ":syms must be a nonempty EDN vector of qualified symbols" :error-type :invalid-syms}
+
+      :else
+      (let [resolved (mapv #(resolve-symbol % files) syms)
+            failures (filterv :error resolved)]
+        (case (count failures)
+          0 (read-resolved resolved platform)
+          1 (first failures)
+          {:error (str (count failures) " symbols could not be resolved; no source is returned")
+           :error-type :symbol-resolution-failed
+           :failures failures})))))
