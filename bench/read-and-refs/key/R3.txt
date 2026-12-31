@@ -1,0 +1,10 @@
+src/malli/core.cljc:2593
+src/malli/core.cljc:2885
+src/malli/core.cljc:339
+src/malli/dev/pretty.cljc:15
+test/malli/core_test.cljc:28
+test/malli/core_test.cljc:3060
+test/malli/core_test.cljc:3061
+test/malli/core_test.cljc:3062
+test/malli/core_test.cljc:34
+test/malli/util_test.cljc:20

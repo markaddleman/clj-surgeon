@@ -1,0 +1,18 @@
+{:read
+ [{:id "C1" :repo "malli" :q "In malli.core/-parse-entry-ast: which option key makes it sort the entries, and by which key of each entry's value map are they sorted?" :key ["ast-entry-order" ":order"]}
+  {:id "C2" :repo "malli" :q "In malli.instrument.cljs/-emit-variadic-instrumented-fn (the macro helper): which suffix does the name of the emitted fn get, and which function separates the fixed arguments from the rest?" :key ["-variadic" "split-at"]}
+  {:id "C3" :repo "reitit" :q "In reitit.coercion.malli/resolve-parameter-schema: which malli.util function is applied to the merged map for an :or schema, and which schema form is returned for :any?" :key ["optional-keys" "\\[:map\\]"]}
+  {:id "C4" :repo "reitit" :q "In reitit.coercion/response-coercion-failed!: what are the values of :type and :in in the ex-data?" :key [":(reitit\\.coercion/|:)response-coercion" "\\[:response :body\\]"]}
+  {:id "C5" :repo "sci" :q "In sci.interrupt/range-seq: which predicate is used when end is nil, and which when step is 0 and end is not nil? Give the Clojure expressions." :key ["constantly true" "constantly false"]}
+  {:id "C6" :repo "sci" :q "In sci.impl.core-protocols/swap-vals!*: which class does it test the ref against, and which function does it call when the test fails?" :key ["IAtom" "swapVals"]}
+  {:id "C7" :repo "malli" :q "What is the default :size in malli.generator/sample, and which key does malli.provider/provider assoc into the options that it passes to -schema?" :key ["10" "infer"]}
+  {:id "C8" :repo "reitit" :q "In reitit.http.interceptors.dev/print-context-diffs: which set of keys does the first diff-interceptor of the chain get? And which string does reitit.dev.pretty/source-str return when the line is 1?" :key [":enter" ":leave" ":error" "\"?repl\"?"]}]
+ :refs
+ [{:id "R1" :repo "malli" :sym "malli.core/-register-function-schema!"}
+  {:id "R2" :repo "malli" :sym "malli.util/find"}
+  {:id "R3" :repo "malli" :sym "malli.core/schema?"}
+  {:id "R4" :repo "reitit" :sym "reitit.dev.pretty/exception"}
+  {:id "R5" :repo "reitit" :sym "reitit.core/match->path"}
+  {:id "R6" :repo "reitit" :sym "reitit.impl/meta-merge"}
+  {:id "R7" :repo "sci" :sym "sci.impl.types/type-method-dispatch"}
+  {:id "R8" :repo "sci" :sym "sci.impl.vars/alter-var-root"}]}

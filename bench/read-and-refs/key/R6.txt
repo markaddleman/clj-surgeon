@@ -1,0 +1,6 @@
+modules/reitit-core/src/reitit/impl.cljc:130
+modules/reitit-core/src/reitit/interceptor.cljc:158
+modules/reitit-core/src/reitit/middleware.cljc:141
+modules/reitit-http/src/reitit/http.cljc:42
+modules/reitit-ring/src/reitit/ring.cljc:87
+test/cljc/reitit/impl_test.cljc:224

@@ -1,0 +1,8 @@
+examples/http-swagger/src/example/server.clj:153
+examples/openapi/src/example/server.clj:222
+examples/pedestal-malli-swagger/src/server.clj:98
+examples/pedestal-swagger/src/example/server.clj:87
+examples/ring-malli-lite-swagger/src/example/server.clj:80
+examples/ring-malli-swagger/src/example/server.clj:120
+examples/ring-spec-swagger/src/example/server.clj:98
+test/cljc/reitit/exception_test.cljc:56

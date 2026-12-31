@@ -1,0 +1,12 @@
+modules/reitit-core/src/reitit/coercion.cljc:281
+modules/reitit-core/src/reitit/coercion.cljc:283
+modules/reitit-core/src/reitit/core.cljc:73
+test/cljc/reitit/core_test.cljc:408
+test/cljc/reitit/core_test.cljc:412
+test/cljc/reitit/core_test.cljc:416
+test/cljs/reitit/frontend/core_test.cljs:118
+test/cljs/reitit/frontend/core_test.cljs:146
+test/cljs/reitit/frontend/core_test.cljs:202
+test/cljs/reitit/frontend/core_test.cljs:230
+test/cljs/reitit/frontend/core_test.cljs:60
+test/cljs/reitit/frontend/core_test.cljs:87
