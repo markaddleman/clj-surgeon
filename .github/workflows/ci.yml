@@ -21,7 +21,8 @@ jobs:
   linux:
     name: linux
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The fork runs its full test battery in test-product; upstream does not.
+    timeout-minutes: 60
     steps:
       # Full history supplies both endpoints for PR and push comparisons.
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
