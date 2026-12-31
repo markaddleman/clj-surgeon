@@ -1,0 +1,59 @@
+{:run "k48", :task "C1", :arm "A", :actions 1, :tokens 508, :ms 25, :ok true}
+{:run "k27", :task "C1", :arm "M", :actions 1, :tokens 424, :ms 10, :ok true}
+{:run "k46", :task "C1", :arm "S", :actions 1, :tokens 226, :ms 346, :ok true}
+{:run "k08", :task "C2", :arm "A", :actions 3, :tokens 567, :ms 55, :ok true}
+{:run "k30", :task "C2", :arm "M", :actions 1, :tokens 865, :ms 15, :ok true}
+{:run "k16", :task "C2", :arm "S", :actions 3, :tokens 718, :ms 390, :ok true}
+{:run "k04", :task "C3", :arm "A", :actions 3, :tokens 547, :ms 41, :ok true}
+{:run "k10", :task "C3", :arm "M", :actions 1, :tokens 722, :ms 27, :ok true}
+{:run "k47", :task "C3", :arm "S", :actions 1, :tokens 311, :ms 406, :ok true}
+{:run "k17", :task "C4", :arm "A", :actions 3, :tokens 604, :ms 42, :ok true}
+{:run "k21", :task "C4", :arm "M", :actions 3, :tokens 663, :ms 32, :ok true}
+{:run "k41", :task "C4", :arm "S", :actions 1, :tokens 231, :ms 407, :ok true}
+{:run "k01", :task "C5", :arm "A", :actions 2, :tokens 744, :ms 15, :ok true}
+{:run "k25", :task "C5", :arm "M", :actions 1, :tokens 684, :ms 25, :ok true}
+{:run "k09", :task "C5", :arm "S", :actions 1, :tokens 174, :ms 250, :ok true}
+{:run "k38", :task "C6", :arm "A", :actions 1, :tokens 406, :ms 18, :ok true}
+{:run "k18", :task "C6", :arm "M", :actions 1, :tokens 136, :ms 9, :ok true}
+{:run "k32", :task "C6", :arm "S", :actions 1, :tokens 221, :ms 186, :ok true}
+{:run "k02", :task "C7", :arm "A", :actions 2, :tokens 1456, :ms 30, :ok true}
+{:run "k44", :task "C7", :arm "M", :actions 2, :tokens 2520, :ms 394, :ok true}
+{:run "k11", :task "C7", :arm "S", :actions 1, :tokens 494, :ms 302, :ok true}
+{:run "k07", :task "C8", :arm "A", :actions 1, :tokens 476, :ms 9, :ok true}
+{:run "k22", :task "C8", :arm "M", :actions 1, :tokens 375, :ms 13, :ok true}
+{:run "k26", :task "C8", :arm "S", :actions 1, :tokens 479, :ms 419, :ok true}
+{:arm "A", :run "k29", :missed 0, :task "R1", :extra 0, :actions 2, :ok true, :tokens 999, :ms 32}
+{:arm "L", :run "k42", :missed 0, :task "R1", :extra 0, :actions 2, :ok true, :tokens 858, :ms 39}
+{:arm "R", :run "k23", :missed 0, :task "R1", :extra 0, :actions 2, :ok true, :tokens 970, :ms 1130}
+{:arm "A", :run "k28", :missed 0, :task "R2", :extra 0, :actions 3, :ok true, :tokens 949, :ms 65}
+{:arm "L", :run "k33", :missed 0, :task "R2", :extra 0, :actions 2, :ok true, :tokens 879, :ms 22756}
+{:arm "R", :run "k06", :missed 0, :task "R2", :extra 0, :actions 3, :ok true, :tokens 870, :ms 2875}
+{:arm "A", :run "k43", :missed 0, :task "R3", :extra 0, :actions 2, :ok true, :tokens 1588, :ms 69}
+{:arm "L", :run "k19", :missed 0, :task "R3", :extra 0, :actions 2, :ok true, :tokens 1800, :ms 24827}
+{:arm "R", :run "k03", :missed 0, :task "R3", :extra 0, :actions 1, :ok true, :tokens 1481, :ms 3601}
+{:arm "A", :run "k12", :missed 0, :task "R4", :extra 0, :actions 2, :ok true, :tokens 5692, :ms 59}
+{:arm "L", :run "k05", :missed 0, :task "R4", :extra 0, :actions 2, :ok true, :tokens 541, :ms 41}
+{:arm "R", :run "k45", :missed 0, :task "R4", :extra 0, :actions 3, :ok true, :tokens 1072, :ms 1743}
+{:arm "A", :run "k40", :missed 0, :task "R5", :extra 0, :actions 2, :ok true, :tokens 2302, :ms 41}
+{:arm "L", :run "k36", :missed 0, :task "R5", :extra 0, :actions 2, :ok true, :tokens 1449, :ms 37}
+{:arm "R", :run "k15", :missed 0, :task "R5", :extra 0, :actions 3, :ok true, :tokens 1700, :ms 3084}
+{:arm "A", :run "k24", :missed 0, :task "R6", :extra 0, :actions 2, :ok true, :tokens 1809, :ms 33}
+{:arm "L", :run "k13", :missed 0, :task "R6", :extra 0, :actions 2, :ok true, :tokens 1351, :ms 48}
+{:arm "R", :run "k37", :missed 0, :task "R6", :extra 0, :actions 3, :ok true, :tokens 1412, :ms 1026}
+{:arm "A", :run "k34", :missed 0, :task "R7", :extra 0, :actions 2, :ok true, :tokens 1196, :ms 49}
+{:arm "L", :run "k31", :missed 0, :task "R7", :extra 0, :actions 2, :ok true, :tokens 1119, :ms 16633}
+{:arm "R", :run "k35", :missed 0, :task "R7", :extra 0, :actions 1, :ok true, :tokens 793, :ms 547}
+{:arm "A", :run "k14", :missed 0, :task "R8", :extra 0, :actions 2, :ok true, :tokens 1122, :ms 80}
+{:arm "L", :run "k20", :missed 0, :task "R8", :extra 0, :actions 2, :ok true, :tokens 1218, :ms 18528}
+{:arm "R", :run "k39", :missed 0, :task "R8", :extra 0, :actions 2, :ok true, :tokens 1311, :ms 1780}
+48 runs
+C A correct 8 of 8 | tokens sum 5308 median 557.0 | actions median 2.0 sum 16
+C M correct 8 of 8 | tokens sum 6389 median 673.5 | actions median 1.0 sum 11
+C S correct 8 of 8 | tokens sum 2854 median 271.0 | actions median 1.0 sum 10
+R A correct 8 of 8 | tokens sum 15657 median 1392.0 | actions median 2.0 sum 17
+R L correct 8 of 8 | tokens sum 9215 median 1168.5 | actions median 2.0 sum 16
+R R correct 8 of 8 | tokens sum 9609 median 1191.5 | actions median 2.5 sum 18
+C S against A median ratio of tokens 0.49 [0.44 1.27 0.57 0.34 0.54 0.23 1.01 0.38]
+C S against M median ratio of tokens 0.48 [0.53 0.83 0.43 0.20 1.63 0.25 1.28 0.35]
+R R against A median ratio of tokens 0.85 [0.19 0.93 1.17 0.78 0.74 0.66 0.92 0.97]
+R R against L median ratio of tokens 1.06 [1.98 0.82 1.08 1.05 1.17 0.71 0.99 1.13]

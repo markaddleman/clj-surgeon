@@ -1,0 +1,88 @@
+{"run":"k01","command":"rg -n -A30 'defn range-seq' src/sci/interrupt.cljc","chars":0,"ms":7}
+{"run":"k01","command":"rg -n -A30 'range-seq' src --glob '*interrupt*'","chars":2977,"ms":8}
+{"run":"k02","command":"rg --files | rg 'malli/(generator|provider)\\.clj'; rg -n ':size|defn -?sample|defn provider|-schema |assoc' src/malli/generator.cljc src/malli/provider.cljc","chars":4835,"ms":22}
+{"run":"k02","command":"sed -n 97,106p src/malli/provider.cljc; sed -n 554,562p src/malli/generator.cljc","chars":990,"ms":8}
+{"run":"k03","command":"rg -n 'schema\\?' -g '*.clj' -g '*.clj[cs]' . ; echo ---; surgeon-refs :op :refs :sym malli.core/schema?","chars":5925,"ms":3601}
+{"run":"k04","command":"rg -n -A45 'resolve-parameter-schema' --glob '*coercion/malli.clj*' . | head -90","chars":0,"ms":16}
+{"run":"k04","command":"rg -n 'parameter-schema|malli\\.util|mu/|:any' -g '*malli*' . | head -40","chars":1311,"ms":19}
+{"run":"k04","command":"sed -n 27,42p modules/reitit-malli/src/reitit/coercion/malli.cljc","chars":877,"ms":6}
+{"run":"k05","command":"rg -n 'pretty/exception\\b|reitit\\.dev\\.pretty|\\(defn exception\\b' --glob '*.clj*' .","chars":1847,"ms":18}
+{"run":"k05","command":"rg -n '\\bexception\\b' modules/reitit-dev/src/reitit/dev/pretty.cljc | rg '[( \\[]exception[) \\]\\n]|[( ]exception$'; rg -n 'reitit\\.dev($|[^.a-z-])|\\[pretty ' --glob '*.{clj,cljc,cljs,edn}' .","chars":317,"ms":23}
+{"run":"k06","command":"surgeon-refs :op :refs :sym malli.util/find\necho ---\nrg -n 'malli\\.util' -g '*.clj*' | head -60","chars":395,"ms":2845}
+{"run":"k06","command":"rg -n '\\bfind\\b' src/malli/util.cljc; sed -n 1,12p src/malli/util.cljc\necho ---\nrg -n 'malli\\.util($|[^.a-z-])' . -g '*.clj*'","chars":2340,"ms":14}
+{"run":"k06","command":"rg -n \"mu/find([^-a-z]|$)|malli\\.util/find([^-]|$)\" . -g '*.{clj,cljs,cljc}'; rg -n 'malli\\.util +:(refer|as [^m])|\\[malli +\\[util' . -g '*.clj*'; sed -n 115,128p src/malli/util.cljc","chars":746,"ms":16}
+{"run":"k07","command":"rg -n -A25 'defn print-context-diffs|defn- diff-interceptor|defn- diff-doc|defn- polish|defn source-str|diff-interceptor' modules/*/src/reitit/http/interceptors/dev.clj* ; rg -n -A8 'defn source-str' modules/*/src/reitit/dev/pretty.clj*","chars":1904,"ms":9}
+{"run":"k08","command":"rg -n -A45 'defn-? -emit-variadic-instrumented-fn' $(rg --files -g '*.cljs' -g '*.clj*' | rg 'malli/instrument\\.cljs$|malli/instrument\\.clj')","chars":0,"ms":35}
+{"run":"k08","command":"rg -n --no-ignore 'emit-variadic-instrumented-fn' . | head; pwd","chars":358,"ms":15}
+{"run":"k08","command":"sed -n 85,108p src/malli/instrument/cljs.clj","chars":1913,"ms":5}
+{"run":"k09","command":"surgeon-cat :op :cat :sym sci.interrupt/range-seq","chars":696,"ms":250}
+{"run":"k10","command":"rg -n -A30 'defn-? resolve-parameter-schema|defmethod .*resolve-parameter-schema' . -g '*.clj*'","chars":2891,"ms":27}
+{"run":"k11","command":"surgeon-cat :op :cat :syms '[malli.generator/sample malli.provider/provider]'","chars":1978,"ms":302}
+{"run":"k12","command":"rg -n 'reitit\\.dev\\.pretty|pretty/exception|exception' -g '*.clj' -g '*.cljc' -g '*.cljs' . | rg -v 'ex-info|Exception\\b|exception/|exception-middleware' ","chars":20641,"ms":35}
+{"run":"k12","command":"rg -n --hidden 'reitit\\.dev\\.pretty|reitit\\.dev +\\[|\\[pretty\\b' -g '*.clj*' . ; rg -n \"pretty/exception|[( \\[']exception[) \\]}]|exception\\)*$\" modules/reitit-dev ; rg -n 'pretty/exception' . -g '*.clj*'","chars":2129,"ms":24}
+{"run":"k13","command":"rg -n 'meta-merge' -g '*.clj*' .","chars":4525,"ms":24}
+{"run":"k13","command":"sed -n 115,135p modules/reitit-core/src/reitit/impl.cljc; rg -nU 'reitit\\.impl[^\\]]*:(refer|use)|\\(:use[^)]*reitit\\.impl' -g '*.clj*' . ; rg -n \"#'(impl|reitit\\.impl)/|reitit\\.impl :as (\\w+)\" -g '*.clj*' . | rg -v ':as impl\\b'","chars":882,"ms":24}
+{"run":"k14","command":"rg -n 'alter-var-root' -g '*.{clj,cljc,cljs,cljd,bb}' . | rg -v '^\\S+:\\d+:\\s*;'","chars":3150,"ms":37}
+{"run":"k14","command":"rg -n 'sci\\.impl\\.vars( :as|\\s*:refer|\\])' src/sci/{core.cljc,impl/{hierarchies,deftype,protocols}.cljc}; sed -n '1,14p' src/sci/impl/vars.cljc; sed -n '274,278p' src/sci/impl/protocols.cljc; sed -n '249,258p' src/sci/core.cljc","chars":1340,"ms":43}
+{"run":"k15","command":"surgeon-refs :op :refs :sym reitit.core/match->path","chars":0,"ms":1688}
+{"run":"k15","command":"surgeon-refs :op :refs :sym reitit.core/match->path 2>&1; echo \"rc=$?\"; rg -n 'match->path' -g '*.clj*' .","chars":4882,"ms":1340}
+{"run":"k15","command":"rg -n '\\[reitit\\.core |reitit\\.core/match|:refer.*match->path' test/cljc/reitit/core_test.cljc test/cljs/reitit/frontend/core_test.cljs modules/reitit-core/src/reitit/coercion.cljc; rg -n 'reitit\\.core/match->path' -g '*.clj*' .; sed -n 68,76p modules/reitit-core/src/reitit/core.cljc; sed -n 274,284p modules/reitit-core/src/reitit/coercion.cljc; sed -n 405,416p test/cljc/reitit/core_test.cljc","chars":1919,"ms":56}
+{"run":"k16","command":"surgeon-cat :op :cat :sym malli.instrument.cljs/-emit-variadic-instrumented-fn","chars":380,"ms":190}
+{"run":"k16","command":"surgeon-cat :op :cat :sym malli.instrument.cljs/-emit-variadic-instrumented-fn :file src/malli/instrument/cljs.clj","chars":134,"ms":184}
+{"run":"k16","command":"rg -A30 'defn -emit-variadic-instrumented-fn' src/malli/instrument/cljs.clj","chars":2359,"ms":16}
+{"run":"k17","command":"rg -n -A45 'defn response-coercion-failed!|defn request-coercion-failed!' -g 'coercion.clj*' .","chars":0,"ms":12}
+{"run":"k17","command":"rg -n 'response-coercion-failed|coercion-failed!' . | head -20","chars":778,"ms":24}
+{"run":"k17","command":"sed -n 40,85p modules/reitit-core/src/reitit/coercion.cljc","chars":1641,"ms":6}
+{"run":"k18","command":"rg -n -A14 'swap-vals!\\*' src/sci/impl/core_protocols.cljc","chars":546,"ms":9}
+{"run":"k19","command":"rg -n 'schema\\?' -g '*.clj*' . | rg -v '^\\S+:\\s*\\d+:\\s*;' | head -150; rg -c 'schema\\?' -g '*.clj*' .","chars":5526,"ms":26}
+{"run":"k19","command":"rg -n --hidden '(^|[\\s(\\[{`'\"'\"',@^~]|[\\w.]/)schema\\?($|[\\s)\\]},])' -g '*.{clj,cljs,cljc,bb}' . ; echo ---; clojure-lsp references --from malli.core/schema? --raw","chars":1676,"ms":24801}
+{"run":"k20","command":"rg -n --no-heading 'alter-var-root' -g '*.clj' -g '*.cljc' -g '*.cljs' .","chars":3468,"ms":20}
+{"run":"k20","command":"clojure-lsp references --from sci.impl.vars/alter-var-root --raw | sed \"s|$PWD/||\"\nsed -n '1,15p' src/sci/impl/vars.cljc; sed -n '1,8p' src/sci/core.cljc\nrg -n 'sci\\.impl\\.vars' src test -g '*.clj*' | rg 'refer|use'","chars":1406,"ms":18508}
+{"run":"k21","command":"rg -n -A30 'defn response-coercion-failed!' -g '*.clj*' .","chars":0,"ms":15}
+{"run":"k21","command":"rg -n -A12 'response-coercion-failed|defn coercion-failed' . | head -60","chars":2432,"ms":12}
+{"run":"k21","command":"sed -n 78,84p modules/reitit-core/src/reitit/coercion.cljc","chars":222,"ms":5}
+{"run":"k22","command":"rg -n -A40 'defn (print-context-diffs|diff-interceptor)|def diff-interceptor' modules/reitit-interceptors/src/reitit/http/interceptors/dev.clj; rg -n -A14 'defn source-str' modules/reitit-dev/src/reitit/dev/pretty.cljc","chars":1503,"ms":13}
+{"run":"k23","command":"surgeon-refs :op :refs :sym malli.core/-register-function-schema!","chars":588,"ms":1116}
+{"run":"k23","command":"rg -n -e '-register-function-schema!' -g '*.clj*' .; sed -n 3105,3145p src/malli/core.cljc","chars":3294,"ms":14}
+{"run":"k24","command":"rg -n 'meta-merge' -g '*.clj' -g '*.cljc' -g '*.cljs' .","chars":4525,"ms":12}
+{"run":"k24","command":"sed -n 115,140p modules/reitit-core/src/reitit/impl.cljc; rg -n 'reitit\\.impl' -g '*.clj*' . | rg -v ':as impl\\]'; rg -n -U 'reitit\\.impl[^\\]]*:refer[^\\]]*\\]' -g '*.clj*' .","chars":2714,"ms":21}
+{"run":"k25","command":"rg -n -A45 'defn-? range-seq|defn-? \\^?.*range-seq' src","chars":2736,"ms":25}
+{"run":"k26","command":"surgeon-cat :op :cat :syms '[reitit.http.interceptors.dev/print-context-diffs reitit.dev.pretty/source-str]'","chars":1917,"ms":419}
+{"run":"k27","command":"rg -n -A30 'defn-? -parse-entry-ast' src/malli/core.cljc","chars":1699,"ms":10}
+{"run":"k28","command":"rg -n --no-heading -g '*.clj*' 'mu/find\\b|malli\\.util|\\bfind\\b.*:refer|:refer.*\\bfind\\b' . ; rg -n --no-heading -g '*.clj*' 'ns malli\\.util\\b' .","chars":2315,"ms":20}
+{"run":"k28","command":"rg -n '(^|[\\s\\(\\[\\{'\"'\"'`,@~^]|#'\"'\"'|malli\\.util/)find($|[\\s\\)\\]\\},])' src/malli/util.cljc; rg -n '\\[malli\\s+\\[|\\(malli\\s+\\[|\\[util :' -g '*.clj*' .; rg -n \"mu/find([\\s\\)\\]\\}]|$)\" -g '*.clj*' .; sed -n 975,990p test/malli/util_test.cljc","chars":960,"ms":33}
+{"run":"k28","command":"sed -n '122,126p;303,312p' src/malli/util.cljc","chars":523,"ms":12}
+{"run":"k29","command":"rg -n -e '-register-function-schema!' -g '*.clj*' . ","chars":1102,"ms":15}
+{"run":"k29","command":"sed -n '3110,3142p' src/malli/core.cljc; sed -n '40,50p' src/malli/instrument/cljs.clj; sed -n '108,114p' src/malli/instrument.clj","chars":2897,"ms":17}
+{"run":"k30","command":"rg -n -A30 'defn-? -emit-variadic-instrumented-fn' --glob '*.clj*' .","chars":3460,"ms":15}
+{"run":"k31","command":"rg -n 'type-method-dispatch' -g '*.{clj,cljc,cljs,bb}' . ; echo ---; clojure-lsp references --from sci.impl.types/type-method-dispatch --raw 2>&1 | head -40","chars":2953,"ms":16624}
+{"run":"k31","command":"rg -n 'sci\\.impl\\.types :as|\\[types :as' src/sci/impl/{records,core_protocols,deftype}.cljc; sed -n 145,168p src/sci/impl/types.cljc","chars":1524,"ms":9}
+{"run":"k32","command":"surgeon-cat :op :cat :sym 'sci.impl.core-protocols/swap-vals!*'","chars":887,"ms":186}
+{"run":"k33","command":"rg -n --no-heading 'malli\\.util' -g '*.clj*' . ; rg -l 'malli\\.util' -g '*.clj*' . | wc -l","chars":1699,"ms":16}
+{"run":"k33","command":"clojure-lsp references --from malli.util/find --raw\necho ---\nrg -n '(\\bmu|malli\\.util)/find([^-\\w?!*]|$)' -g '!*.md' .\necho ---\nrg -n '\\[malli\\s+\\[|\\(malli\\s+\\[|util :(as|refer)|:refer.*\\bfind\\b|malli\\.util :|as-alias' -g '*.clj*' . | rg -v '\\[malli\\.util :as mu\\]'\necho ---\nrg -nw 'find' src/malli/util.cljc","chars":1819,"ms":22740}
+{"run":"k34","command":"rg -n 'type-method-dispatch' -g '*.clj*' . ; echo; rg -l 'sci\\.impl\\.types' -g '*.clj*' .","chars":2554,"ms":16}
+{"run":"k34","command":"sed -n 145,170p src/sci/impl/types.cljc; rg -n -B3 'type-method-dispatch' src/sci/impl/{records,deftype,core_protocols}.cljc | rg '#_|\\(comment|;'; rg -n 'sci\\.impl\\.types' src/sci/impl/{records,deftype,core_protocols}.cljc","chars":2231,"ms":33}
+{"run":"k35","command":"surgeon-refs :op :refs :sym sci.impl.types/type-method-dispatch; echo ---; rg -n 'type-method-dispatch' -g '*.clj*' .","chars":3172,"ms":547}
+{"run":"k36","command":"rg -n 'match->path' -g '*.clj*' . ","chars":4877,"ms":11}
+{"run":"k36","command":"rg -n '\\[reitit\\.(core|coercion|frontend)( |\\]|$)|:refer.*match->path' -g '*.clj*' test/cljs/reitit/frontend/core_test.cljs test/cljc/reitit/core_test.cljc test/cljc/reitit/coercion_test.cljc modules/reitit-core/src/reitit/coercion.cljc; sed -n 68,82p modules/reitit-core/src/reitit/core.cljc","chars":922,"ms":26}
+{"run":"k37","command":"surgeon-refs :op :refs :sym reitit.impl/meta-merge\necho ---\nrg -n 'meta-merge' -g '*.clj' -g '*.cljc' -g '*.cljs'","chars":607,"ms":979}
+{"run":"k37","command":"rg -n 'meta-merge' -g '*.clj' -g '*.cljc' -g '*.cljs' .","chars":4525,"ms":28}
+{"run":"k37","command":"sed -n 119,134p modules/reitit-core/src/reitit/impl.cljc","chars":517,"ms":19}
+{"run":"k38","command":"rg -n -A22 'swap-vals!\\*' --glob '*core_protocols*' .","chars":1627,"ms":18}
+{"run":"k39","command":"surgeon-refs :op :refs :sym sci.impl.vars/alter-var-root; echo ---; rg -n 'alter-var-root' -g '*.clj*' . | head -80","chars":4209,"ms":1735}
+{"run":"k39","command":"sed -n 1,14p src/sci/core.cljc; sed -n 5,12p src/sci/impl/vars.cljc; rg -n -U 'sci\\.impl\\.vars[^\\]\\)]*:refer[^\\]]*\\]' src test examples perf* | rg 'alter-var'; rg -n 'alter-var-root' -g '*.clj*' . | sed -n '81,$p'","chars":1035,"ms":45}
+{"run":"k40","command":"rg -n 'match->path' -g '*.clj*' .","chars":4877,"ms":13}
+{"run":"k40","command":"rg -n 'reitit\\.core($|[^-a-z.A-Z/])' -g '*.clj*' . | rg -v 'see-also'; sed -n 68,80p modules/reitit-core/src/reitit/core.cljc; sed -n 274,284p modules/reitit-core/src/reitit/coercion.cljc; sed -n 400,417p test/cljc/reitit/core_test.cljc","chars":4331,"ms":28}
+{"run":"k41","command":"surgeon-cat :op :cat :sym reitit.coercion/response-coercion-failed!","chars":924,"ms":407}
+{"run":"k42","command":"rg -n -e '-register-function-schema!' -g '*.clj*' . ","chars":1102,"ms":18}
+{"run":"k42","command":"sed -n '40,50p' src/malli/instrument/cljs.clj; sed -n '105,114p' src/malli/instrument.clj; sed -n '3125,3141p' src/malli/core.cljc","chars":2333,"ms":21}
+{"run":"k43","command":"rg -n --glob '*.{clj,cljc,cljs,bb}' 'schema\\?' . ; rg -n --glob '*.{clj,cljc,cljs}' ':refer :all|:use |\\(:use' . | head -20","chars":5214,"ms":29}
+{"run":"k43","command":"rg -n '\\[malli\\.core ' test/malli/core_test.cljc test/malli/util_test.cljc src/malli/dev/pretty.cljc; sed -n '337,340p;2591,2593p;2883,2885p' src/malli/core.cljc; rg -n '^\\(comment|#_' test/malli/core_test.cljc test/malli/util_test.cljc src/malli/dev/pretty.cljc src/malli/core.cljc | head -20","chars":1140,"ms":40}
+{"run":"k44","command":"surgeon-main :op :ls-tree :dir . :grep \"defn provider|defn sample\" 2>&1 | head -30; rg -n \"defn (sample|provider|generator|generate)\\b|:size|-schema\" src/malli/generator.cljc src/malli/provider.cljc | head -60","chars":8170,"ms":383}
+{"run":"k44","command":"rg -n -A12 \"\\(defn (sample|provider)\\b\" src/malli/generator.cljc src/malli/provider.cljc","chars":1910,"ms":11}
+{"run":"k45","command":"surgeon-refs :op :refs :sym reitit.dev.pretty/exception","chars":749,"ms":1644}
+{"run":"k45","command":"echo \"== alias/full\"; rg -no --glob '*.clj*' \"([A-Za-z0-9.-]+)/exception([^A-Za-z0-9!?*<>=_'-]|$)\" . | rg -v ':(reitit\\.)?exception/' | rg 'pretty|rpretty|dev/|rdp|/exception' ; echo \"== requires\"; rg -n -A2 --glob '*.clj*' 'reitit\\.dev\\.pretty' . ; echo \"== prefix\"; rg -n --glob '*.clj*' '\\[reitit\\.dev( |$)|in-ns .reitit\\.dev\\.pretty' .","chars":3318,"ms":79}
+{"run":"k45","command":"rg -n \"(^|[\\s\\(\\[\\{'\\`~@])exception($|[\\s\\)\\]\\}])\" modules/reitit-dev/src/reitit/dev/pretty.cljc","chars":224,"ms":20}
+{"run":"k46","command":"surgeon-cat :op :cat :sym malli.core/-parse-entry-ast","chars":905,"ms":346}
+{"run":"k47","command":"surgeon-cat :op :cat :sym reitit.coercion.malli/resolve-parameter-schema","chars":1244,"ms":406}
+{"run":"k48","command":"rg -n -A25 'defn -?parse-entry-ast|-parse-entry-ast' src/malli/core.cljc | head -60","chars":2033,"ms":25}

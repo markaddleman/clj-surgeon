@@ -27,3 +27,21 @@ Every arm may use rg, sed and any other shell command. The agent gets the exact 
 4. no wrong answer that comes from wrong output of the tool.
 
 The better control is the one with more correct answers, and with equal answers the one with fewer tokens read. Otherwise: drop the verb.
+
+## Result (2026-12-31)
+
+All 48 answers were correct, so only the cost differs. `results.txt` has each run and `commands.jsonl` each command.
+
+| Class | Arm | Tokens read, sum of 8 | Median actions |
+|---|---|---|---|
+| Read by name | rg and sed (better control) | 5,308 | 2 |
+| Read by name | with `:ls-tree` and `:cat :form` | 6,389 | 1 |
+| Read by name | with `:cat :sym` and `:syms` | 2,854 | 1 |
+| References | rg and sed | 15,657 | 2 |
+| References | with clojure-lsp (better control) | 9,215 | 2 |
+| References | with `:refs` | 9,609 | 2.5 |
+
+- **`:cat :sym` and `:syms` pass:** 46% fewer tokens read, a median ratio of 0.49, and one command in place of two. The saving is about 300 tokens for each read.
+- **`:refs` fails:** 4% more tokens than the clojure-lsp arm, a median ratio of 1.06, and more actions. All 8 runs also ran a text search beside `:refs`, so the search was not saved. Against rg and sed alone it reads fewer tokens (median ratio 0.85), which is also short of the 30% that the rule asks for.
+
+**Limits.** One run for each task and arm, one model, so the spread between equal runs is not known. The tools were optional: the agents used clojure-lsp in 4 of 8 runs and upstream's clj-surgeon in 1 of 8, and used the tested verb in 16 of 16. Close names for a namespace that is not found were not measured. In task C2 `:cat :sym` refused, because a .clj and a .cljs file have the same namespace, and that run cost more than rg.
