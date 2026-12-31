@@ -1,0 +1,1 @@
+{:namespace clj-surgeon.kondo-output-test, :runtime :jvm, :mode "test", :started-at "2026-12-31T22:12:25.425346572Z", :elapsed-ms 2712, :status :passed, :result {:test 5, :pass 9, :fail 0, :error 0, :type :summary}}

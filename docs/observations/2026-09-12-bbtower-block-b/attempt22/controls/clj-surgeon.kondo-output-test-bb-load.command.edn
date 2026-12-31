@@ -1,0 +1,1 @@
+{:command ["bb" "-Xmx1g" "-Djava.io.tmpdir=/var/tmp/ctl" "docs/observations/2026-09-12-bbtower-block-b/attempt22/portability_runner.clj" "bb" "clj-surgeon.kondo-output-test" "docs/observations/2026-09-12-bbtower-block-b/attempt22/controls/clj-surgeon.kondo-output-test-bb-load.edn" "load"], :subject "a6bd3e8c41a83d6ba635faed1a91edf84df5ff16\n"}

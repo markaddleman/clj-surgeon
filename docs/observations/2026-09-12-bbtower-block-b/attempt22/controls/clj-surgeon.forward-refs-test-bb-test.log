@@ -1,0 +1,6 @@
+
+Testing clj-surgeon.forward-refs-test
+
+Ran 14 tests containing 36 assertions.
+0 failures, 0 errors.
+{:namespace clj-surgeon.forward-refs-test, :runtime :bb, :mode "test", :started-at "2026-12-31T22:12:17.237001936Z", :elapsed-ms 141, :status :passed, :result {:test 14, :pass 36, :fail 0, :error 0, :type :summary}}
