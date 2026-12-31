@@ -1296,8 +1296,10 @@
         (is (= :namespace-not-found
                (:error-type (cat-op {:sym 'beta/route :dir root})))))
       (testing "a file that declares another namespace is not read"
-        (is (= :namespace-not-found
-               (:error-type (cat-op {:sym 'demo.wrong/f :dir root}))))))))
+        (let [result (cat-op {:sym 'demo.wrong/f :dir root})]
+          (is (= :namespace-not-found (:error-type result)))
+          (is (not (some #{"demo.wrong"} (:candidates result))))
+          (is (str/includes? (:error result) "src/demo/wrong.clj")))))))
 
 (deftest cat-sym-unknown-name-lists-the-forms-of-the-namespace
   (with-symbol-project
