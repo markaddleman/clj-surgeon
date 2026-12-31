@@ -1282,6 +1282,23 @@
         (is (str/includes? (:error result) "demo.alpha-one"))
         (is (not (contains? result :source)))))))
 
+(deftest cat-sym-reads-only-the-file-that-declares-the-namespace
+  (with-symbol-project
+    (fn [root]
+      (fs/create-dirs (fs/path root "src" "other" "demo"))
+      (spit (str (fs/path root "src" "other" "demo" "beta.clj"))
+            "(ns other.demo.beta)\n(defn route [_] :other)\n(defn only-here [] 1)\n")
+      (spit (str (fs/path root "src" "demo" "wrong.clj")) "(ns wrong.name)\n(defn f [] 1)\n")
+      (testing "a longer namespace with the same path ending is not a second match"
+        (is (= "(defn route [m]\n  (:route m))"
+               (:source (cat-op {:sym 'demo.beta/route :dir root})))))
+      (testing "and never answers for the shorter one"
+        (is (= :namespace-not-found
+               (:error-type (cat-op {:sym 'beta/route :dir root})))))
+      (testing "a file that declares another namespace is not read"
+        (is (= :namespace-not-found
+               (:error-type (cat-op {:sym 'demo.wrong/f :dir root}))))))))
+
 (deftest cat-sym-unknown-name-lists-the-forms-of-the-namespace
   (with-symbol-project
     (fn [root]
