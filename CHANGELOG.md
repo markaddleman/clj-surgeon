@@ -18,6 +18,7 @@ is cut.
 
 - `:refs :sym my.ns/my-fn` lists the cross-file references of one var: file, line, enclosing form and kind (`call`,
   `alias-call`, `value` or `refer`). clj-kondo does the analysis, so aliases and shadowing locals are correct.
+  `:include-tests false`, `:context true` and `:format :edn` are options.
 - The CLI entry appends one line per operation dispatch to `$XDG_STATE_HOME/clj-surgeon/usage.jsonl`, else
   `$HOME/.local/state/clj-surgeon/usage.jsonl`:
   time, op, outcome, refusal or error code, duration, repository basename and agent kind. Never arguments,

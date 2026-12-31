@@ -346,8 +346,21 @@
               "6 references to a.lib/f in 4 files; defined at src/a/lib.clj:2"]
              (str/split-lines (refs {:sym 'a.lib/f}))))
       (is (= "0 references to a.lib/none in 0 files; no definition found" (refs {:sym 'a.lib/none})))
+      (testing ":include-tests false, :context and :format :edn"
+        (let [data (refs {:sym 'a.lib/f :format :edn :include-tests false :context true})]
+          (is (= {:sym 'a.lib/f :defined-at {:file "src/a/lib.clj" :line 2} :incomplete-files []}
+                 (dissoc data :refs)))
+          (is (= {:file "src/a/lib.clj" :line 3 :col 15 :ns "a.lib" :form "own" :kind :call
+                  :context "(defn own [] (f 1))"}
+                 (first (:refs data))))
+          (is (= 5 (count (:refs data))))
+          (is (not-any? #(str/starts-with? (:file %) "test/") (:refs data))))
+        (is (not-any? :context (:refs (refs {:sym 'a.lib/f :format :edn :context "false"}))))
+        (is (str/includes? (refs {:sym 'a.lib/f :context true})
+              "src/a/user.clj:3 a.user/t alias-call\n    (defn t [] (l/f 1))\n")))
       (write "src/a/broken.clj" "(ns a.broken (:require [a.lib :as l]))" "(l/f 1)" "(def s \"open)")
       (is (str/ends-with? (refs {:sym 'a.lib/f}) "may hide references in src/a/broken.clj"))
+      (is (= ["src/a/broken.clj"] (:incomplete-files (refs {:sym 'a.lib/f :format :edn}))))
       (is (= :invalid-symbol (:error-type (refs {:sym 'f}))))
       (is (= :workspace-root-not-a-directory (:error-type (refs {:sym 'a.lib/f :dir (str root "/no")}))))
       (finally (fs/delete-tree root)))))
