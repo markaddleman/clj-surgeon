@@ -359,6 +359,11 @@
         (is (= :outside-retained-evidence (:reason r)) (pr-str r)))
       (finally (java.nio.file.Files/deleteIfExists outside)))))
 
+;; Tests of a script whose own shebang is bb. The JVM never runs the script, so
+;; a JVM load failure is accounted for here, by name, when bb passes.
+(def ^:private bb-script-tests
+  '{split-closure-probe-test "bin/split-closure-probe"})
+
 (deftest runtime-portability-controls-cover-every-assignment
   ;; @spec TEST-ISO-016 -- all cadences, independently of the 38 cost pairs.
   (let [n 'fixture/runtime-test
@@ -413,13 +418,20 @@
                                      (= :jvm (lm/portability-runtimes n))
                                      (= n (get-in controls [:bb-load :namespace]))
                                      (= :bb (get-in controls [:bb-load :runtime]))
-                                     (not (str/blank? (get-in controls [:bb-load :message]))))]
+                                     (not (str/blank? (get-in controls [:bb-load :message]))))
+          bb-script-only? (and (bb-script-tests n)
+                               (str/starts-with? (slurp (bb-script-tests n)) "#!/usr/bin/env bb\n")
+                               (= :bb (lm/namespace-runtimes n))
+                               (= #{:jvm} (set (keys (:controls refusal))))
+                               (= :load-failed (get-in controls [:jvm :status]))
+                               (= [:passed 0] ((juxt :status :exit) (:bb controls)))
+                               (pos? (get-in controls [:bb :result :test] 0)))]
       (when (= :bb-ineligible (:state state))
         (println "BB-INELIGIBLE" n ":jvm" (pr-str (select-keys state [:reasons :detail :probe])))
         (is (= :jvm (lm/namespace-runtimes n)) (str n)))
       (when unsupported-jvm-only?
         (println "BB-LOAD-EXCLUDED" n (pr-str (:control refusal))))
-      (is (or (nil? refusal) unsupported-jvm-only?)
+      (is (or (nil? refusal) unsupported-jvm-only? bb-script-only?)
           (pr-str refusal)))))
 
 (declare derived-census)
