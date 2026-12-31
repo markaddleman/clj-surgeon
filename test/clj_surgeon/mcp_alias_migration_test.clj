@@ -5968,6 +5968,12 @@
     ;; on purpose, one line of diff with a reason.
     "census-worker-failure" "unparseable-file"
 
+    ;; re-pinned at the merge of upstream main (2026-12-31): the forward
+    ;; reference analysis names its own failures, and a cut answer is one of
+    ;; them — 176 → 179. All three are keyword literals in `forward_refs.clj`.
+    "forward-reference-analysis-failed" "forward-reference-analysis-invalid"
+    "forward-reference-analysis-truncated"
+
     ;; re-pinned at the hot-verification merge (2026-09-06, inb-adcc9e): the
     ;; two typed failures `mcp_hot_verify.clj` gained when its response read
     ;; stopped blocking to its `:timeout-ms` ceiling — 145 → 147. Both are
@@ -6010,7 +6016,7 @@
   ;; could see. Both directions are asserted — a kind that appears and a kind
   ;; that vanishes are each a change to what a text-reading client is promised.
   (let [kinds (set (refusal-kinds-in-source))]
-    (is (= 176 (count kinds))
+    (is (= 179 (count kinds))
         (str "the entrance's refusal enumeration changed size: "
              (count kinds) " kinds"))
     (is (empty? (clojure.set/difference kinds frozen-refusal-kinds))

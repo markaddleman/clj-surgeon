@@ -92,11 +92,12 @@
           (assert! (not (contains? capabilities :resources))
                    "MCP must not advertise resources" {:capabilities capabilities})
           (assert! (= ["inspect_clojure" "apply_clojure_changes" "edit_clojure"
-                       "transform_clojure"
-                       "relation_census" "alias_migration"
-                       "admit_clojure_patch" "feature_thread"]
+                       "transform_clojure" "relation_census" "alias_migration"
+                       "helper_extraction" "namespace_split" "insert_forms"
+                       "rename_alias" "admit_clojure_patch" "feature_thread"
+                       "require_change"]
                       (mapv :name tools))
-                   "MCP must expose exactly eight structural tools"
+                   "MCP must expose exactly the registered structural tools"
                    {:tools tools})
           (assert! (= false (get-in tools [0 :inputSchema :additionalProperties]))
                    "inspect_clojure schema must refuse unknown fields" {:tools tools})
@@ -121,10 +122,7 @@
               {:ok true
                :operation :mcp-stdio-smoke
                :server "clj-surgeon"
-               :tools ["inspect_clojure" "apply_clojure_changes" "edit_clojure"
-                       "transform_clojure"
-                       "relation_census" "alias_migration"
-                       "admit_clojure_patch" "feature_thread"]
+               :tools (mapv :name tools)
                :response-count 3
                :wall-ms (/ (double (- (System/nanoTime) started)) 1000000.0)}))))
       (finally

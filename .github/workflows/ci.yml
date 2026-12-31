@@ -78,6 +78,12 @@ jobs:
         run: |
           sudo ln -sf "$HOME/.local/bin/bb" /usr/local/bin/bb
           make install-clj-kondo-admission
+      # Without an installed formatter the tests fetch it with npx, whose cache then counts as a leaked temp folder.
+      - name: Install the default formatter
+        run: npm install -g @chrisoakman/standard-clojure-style && command -v standard-clj
+      # A test names this directory as an artifact root that the invoking user owns.
+      - name: Provide the owned artifact root
+        run: mkdir -p /var/tmp/forge
       # The suites refuse a scratch directory under /tmp.
       - name: Canonical gate (the product's tests)
         env:
