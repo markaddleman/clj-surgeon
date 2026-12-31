@@ -6,14 +6,6 @@
    [clj-surgeon.mcp-process :as process-env]
    [clojure.string :as str]))
 
-(def kondo-finished-exits
-  "clj-kondo exits 0 when clean, 2 with warnings and 3 with errors. In all three the analysis on stdout is complete."
-  #{0 2 3})
-
-(def kondo-output-limit
-  "Bytes of clj-kondo stdout to keep. At 1 MiB the analysis of a 4,500-line namespace was cut."
-  (* 64 1024 1024))
-
 (def ^:private project-root-markers
   [".clj-kondo" "deps.edn" "project.clj" "bb.edn"])
 
@@ -38,7 +30,7 @@
   "Admit completed clj-kondo analysis: exit 0 means no findings, 2 warnings,
   and 3 errors. Lint findings do not invalidate the analysis output."
   [result]
-  (when-not (and (:finished? result) (contains? kondo-finished-exits (:exit result)))
+  (when-not (and (:finished? result) (contains? process-env/kondo-finished-exits (:exit result)))
     (throw (ex-info "Forward-reference analysis failed"
                     {:error-type :forward-reference-analysis-failed
                      :exit (:exit result)
@@ -60,7 +52,7 @@
   (when (:out-truncated result)
     (throw (ex-info "Forward-reference analysis output exceeds the output limit"
                     {:error-type :forward-reference-analysis-truncated
-                     :limit kondo-output-limit})))
+                     :limit process-env/kondo-output-limit})))
   (let [invalid (fn [error]
                   (throw (ex-info "Forward-reference analyzer returned invalid JSON"
                                   {:error-type :forward-reference-analysis-invalid
@@ -85,7 +77,7 @@
                     :cwd (or (project-root-for file fs/exists?)
                              (System/getProperty "user.dir"))
                     :timeout-ms 120000
-                    :visible-byte-limit kondo-output-limit})
+                    :visible-byte-limit process-env/kondo-output-limit})
                  (catch Exception error
                    (throw (ex-info
                             "Forward-reference analyzer authority is unavailable"

@@ -40,7 +40,7 @@
                                              (reset! seen opts)
                                              (kondo-result "{:analysis {}}" 0 false))]
       (binding-rename/analyze-source "a.clj" "(ns a.b)"))
-    (is (= fwd/kondo-output-limit (:visible-byte-limit @seen)))))
+    (is (= process-env/kondo-output-limit (:visible-byte-limit @seen)))))
 
 (deftest binding-analysis-accepts-only-finished-kondo-exits
   (testing "exits 0, 2 and 3 carry a complete analysis"
