@@ -1250,6 +1250,12 @@
           (is (= expected (:error-type (cat-op opts)))))
         (is (= :namespace-not-found (:error-type (cat-op {:sym 'demo.wrong/f})))
             "a file that declares another namespace is not read"))
+      (testing "a wrong namespace names the close ones, or the file that does not declare it"
+        (let [result (cat-op {:sym 'demo.a-on/f})]
+          (is (= "demo.a-one" (first (:candidates result))))
+          (is (str/includes? (:error result) "Close names: demo.a-one")))
+        (is (nil? (:candidates (cat-op {:sym 'nothing.like-it/f}))))
+        (is (str/ends-with? (:error (cat-op {:sym 'demo.wrong/f})) "src/demo/wrong.clj")))
       (testing ":syms keeps the order in one file and is all or nothing over several"
         (write "src/demo/b.clj" "(ns demo.b)\n(def x 1)\n(def y 2)\n")
         (is (= '[y x] (mapv :name (:forms (cat-op {:syms '[demo.b/y demo.b/x]})))))

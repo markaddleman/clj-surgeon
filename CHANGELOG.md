@@ -18,7 +18,7 @@ is cut.
 
 - `:cat :sym my.ns/my-fn` prints a form without a file path. It finds the file whose `ns` form names the namespace
   under `:dir` (default `.`), then reads it as `:cat :file F :form NAME` does. `:syms '[a.b/c d.e/f]'` reads several
-  forms, all or nothing.
+  forms, all or nothing. An unknown namespace names the close ones.
 - The CLI entry appends one line per operation dispatch to `$XDG_STATE_HOME/clj-surgeon/usage.jsonl`, else
   `$HOME/.local/state/clj-surgeon/usage.jsonl`:
   time, op, outcome, refusal or error code, duration, repository basename and agent kind. Never arguments,
