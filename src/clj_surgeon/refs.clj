@@ -57,8 +57,8 @@
 (defn- format-text [refs sym definition broken]
   (str/join "\n"
     (concat
-      (for [{:keys [file line ns form kind]} refs]
-        (str file ":" line " " ns "/" form " " (name kind)))
+      (for [{:keys [file line ns form kind context]} refs]
+        (str file ":" line " " ns "/" form " " (name kind) (when context (str "\n    " context))))
       [(str (count refs) " reference(s) to " sym " in " (count (distinct (map :file refs))) " file(s); "
             (if definition
               (str "defined at " (:filename definition) ":" (:row definition))
@@ -66,16 +66,29 @@
       (when (seq broken)
         [(str "Incomplete: syntax errors may hide references in " (str/join ", " broken))]))))
 
+(defn- with-context
+  "Each reference with its trimmed source line."
+  [dir refs]
+  (let [lines (memoize #(vec (str/split-lines (slurp (str dir "/" %)))))]
+    (mapv #(assoc % :context (str/trim (get (lines (:file %)) (dec (:line %)) ""))) refs)))
+
 (defn find-refs
-  "The references of the qualified symbol `sym` in `files`, paths relative to `dir`."
-  [sym dir files]
+  "The references of the qualified symbol `sym` in `files`, paths relative to `dir`.
+   `:format :edn` returns data in place of text; `:context` adds the source lines."
+  [{:keys [context] output-format :format} sym dir files]
   (let [[ns-name var-name] ((juxt namespace name) sym)
         candidates (filterv #(str/includes? (slurp (str dir "/" %)) var-name) files)
         {:keys [analysis findings] :as result} (if (seq candidates) (analyze! dir candidates) {})]
     (if (:error result)
       result
-      (format-text (usages->refs (:var-usages analysis) ns-name var-name)
-                   sym
-                   (first (filter #(= [ns-name var-name] [(str (:ns %)) (str (:name %))])
-                                  (:var-definitions analysis)))
-                   (distinct (keep #(when (= :syntax (:type %)) (:filename %)) findings))))))
+      (let [refs (cond->> (usages->refs (:var-usages analysis) ns-name var-name)
+                   context (with-context dir))
+            definition (first (filter #(= [ns-name var-name] [(str (:ns %)) (str (:name %))])
+                                      (:var-definitions analysis)))
+            broken (distinct (keep #(when (= :syntax (:type %)) (:filename %)) findings))]
+        (if (= :edn output-format)
+          {:sym sym
+           :defined-at (when definition {:file (:filename definition) :line (:row definition)})
+           :incomplete-files (vec broken)
+           :refs refs}
+          (format-text refs sym definition broken))))))

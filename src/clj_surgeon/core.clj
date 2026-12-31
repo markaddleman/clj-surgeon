@@ -585,9 +585,11 @@
               (format-ls-tree-text projects dir))))))))
 
 (defn- run-refs
-  "Cross-file references of `:sym` under `:dir`, tests included."
-  [{:keys [sym dir]}]
-  (let [root (str (fs/canonicalize (or dir ".")))
+  "Cross-file references of `:sym` under `:dir`, tests included by default."
+  [{:keys [sym dir include-tests] :as opts}]
+  (let [tests? (not (contains? #{false "false"} include-tests))
+        in-tests? (fn [root file] (contains? #{"test" "tests"} (str (first (fs/relativize root file)))))
+        root (str (fs/canonicalize (or dir ".")))
         target (when (or (symbol? sym) (string? sym)) (symbol sym))]
     (cond
       (not (and target (namespace target) (seq (name target)) (not (str/starts-with? (str target) "#'"))))
@@ -600,12 +602,13 @@
 
       :else
       (->> (for [project (cons root (map fs/parent (find-build-files root))), tests ["test" "tests"]]
-             (find-clj-files (fs/path project tests)))
-           (into (mapv :files (discover-projects root)))
+             (when tests? (find-clj-files (fs/path project tests))))
+           (into (mapv (fn [{:keys [root files]}] (cond->> files (not tests?) (remove #(in-tests? root %))))
+                       (discover-projects root)))
            (apply concat)
            (map #(str (fs/relativize root (fs/normalize %))))
            distinct sort
-           (refs/find-refs target root)))))
+           (refs/find-refs (update opts :context #(contains? #{true "true"} %)) target root)))))
 
 ;; ============================================================
 ;; Ops registry — single source of truth for dispatch + help
@@ -965,10 +968,15 @@
     :refs             {:handler  run-refs
                        :desc     "Cross-file references of one var: call, alias-call, value or refer"
                        :args     {:sym {:required true :desc "Qualified symbol my.ns/my-fn"}
-                                  :dir {:desc "Root to search (default \".\"); source paths of the build files, plus test/ and tests/"}}
+                                  :dir {:desc "Root to search (default \".\"); source paths of the build files, plus test/ and tests/"}
+                                  :include-tests {:desc "false to leave out test/ and tests/ (default true)"}
+                                  :context {:desc "true to add the source line under each reference"}
+                                  :format {:desc ":edn for {:sym :defined-at :incomplete-files :refs} (default: text)"}}
                        :workflow ["Each line is <file>:<line> <ns>/<top-level form> <kind>; the last line is the total."
                                   "Not listed: a qualified use in a file that does not require the namespace, and files that the project's clj-kondo config excludes."]
-                       :examples ["clj-surgeon :op :refs :sym my.ns/my-fn"]
+                       :examples ["clj-surgeon :op :refs :sym my.ns/my-fn"
+                                  "clj-surgeon :op :refs :sym my.ns/my-fn :include-tests false :context true"
+                                  "clj-surgeon :op :refs :sym my.ns/my-fn :format :edn"]
                        :category :read}
 
     :mv               {:handler run-mv
