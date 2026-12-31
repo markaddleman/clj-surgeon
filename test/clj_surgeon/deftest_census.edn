@@ -910,20 +910,6 @@
   clj-surgeon.lens-query-test/sibling-spans-address-peer-shaped-and-flattened-syntax
   clj-surgeon.lens-query-test/span-reads-report-overlap-and-boundaries-while-plans-refuse-ambiguity
   clj-surgeon.lens-query-test/span-updater-plans-one-slice-and-preserves-all-internal-trivia
-  clj-surgeon.ls-tree-test/refs-compact-format-has-one-line-per-ref-and-a-total
-  clj-surgeon.ls-tree-test/refs-definition-is-found-in-the-analysis
-  clj-surgeon.ls-tree-test/refs-finds-tests-of-a-project-whose-source-paths-hold-no-clojure
-  clj-surgeon.ls-tree-test/refs-fixture-compact-output-and-context
-  clj-surgeon.ls-tree-test/refs-fixture-covers-every-kind-and-skips-the-shadowing-local
-  clj-surgeon.ls-tree-test/refs-fixture-file-and-form-name-the-same-var-as-sym
-  clj-surgeon.ls-tree-test/refs-fixture-include-tests-false-leaves-test-files-out
-  clj-surgeon.ls-tree-test/refs-is-a-registered-read-only-op
-  clj-surgeon.ls-tree-test/refs-names-a-file-whose-syntax-error-can-hide-references
-  clj-surgeon.ls-tree-test/refs-ns-of-source-reads-the-first-ns-form
-  clj-surgeon.ls-tree-test/refs-output-is-the-same-for-every-spelling-of-the-dir
-  clj-surgeon.ls-tree-test/refs-parse-sym-splits-namespace-and-name
-  clj-surgeon.ls-tree-test/refs-refusals-are-typed
-  clj-surgeon.ls-tree-test/refs-usages-become-one-ref-for-each-position
   clj-surgeon.ls-tree-test/test-extract-ns-requires-basic
   clj-surgeon.ls-tree-test/test-extract-ns-requires-cljc-reader-conditional
   clj-surgeon.ls-tree-test/test-extract-ns-requires-cljc-splicing
@@ -945,6 +931,7 @@
   clj-surgeon.ls-tree-test/test-integration-no-deps-edn-fallback
   clj-surgeon.ls-tree-test/test-integration-no-deps-edn-grep-fallback
   clj-surgeon.ls-tree-test/test-integration-parse-error-non-fatal
+  clj-surgeon.ls-tree-test/test-integration-several-build-files-in-one-root
   clj-surgeon.ls-tree-test/test-integration-single-project
   clj-surgeon.ls-tree-test/test-source-paths-bb-edn
   clj-surgeon.ls-tree-test/test-source-paths-deps-edn

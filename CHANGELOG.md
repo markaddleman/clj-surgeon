@@ -11,19 +11,14 @@ is cut.
 
 ## [Unreleased]
 
+- Removed the operation `:refs`. In a measurement with 8 tasks it saved nothing against `rg` and clojure-lsp
+  (`bench/read-and-refs` on the branch `claude/measure-read-and-refs`). Use `clojure-lsp references`.
 - `:cat` now takes `:sym my.ns/my-fn` or `:syms '[a.b/c d.e/f]'` with no `:file`.
   The op finds the file of each namespace under `:dir` (default `.`) with the
   source paths of `deps.edn` and `bb.edn`, as `:ls-tree` does. It prints the same
   exact forms as `:cat :file F :form NAME`. Symbols in one file are one read.
   Symbols in several files are one all-or-nothing read. An unknown namespace
   lists close namespace names. An unknown name lists the forms of the namespace.
-- New read-only operation `:refs`. It lists the cross-file references of one var.
-  Give `:sym my.ns/my-fn`, or `:file` and `:form`. Each line shows the file, the
-  line, the enclosing top-level form and the kind: `call`, `alias-call`, `value`
-  or `refer`. The operation uses the clj-kondo analysis, so aliases, `:refer`
-  and shadowing locals are correct. It covers `.clj`, `.cljs` and `.cljc`.
-  `:include-tests false`, `:context true` and `:format :edn` are options.
-
 - Workspace onboarding now writes the Codex Surgeon entry as `required = false`.
   A required entry made Codex refuse to start in every onboarded workspace
   whenever the shared loopback service was down, and `up` or `recover` re-stamped
@@ -115,7 +110,8 @@ is cut.
 - `:cat :sym` reads only the file whose `ns` form names the namespace. It matched the end of the path, so
   `util.str/go` could print a form of `solo.util.str`.
 
-- `:refs` names the files whose syntax errors can hide references.
+- A project with `deps.edn` and `bb.edn` in one folder is read with the source paths of both. Only the build
+  file that was found first counted, so `:ls-tree` and `:cat :sym` could leave out all of `src/`.
 
 - Namespace split caller requires replace the retired entry at its exact position,
   including unsorted host groups. A live workspace nREPL now runs affected reloads
