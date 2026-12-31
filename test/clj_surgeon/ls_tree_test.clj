@@ -322,3 +322,35 @@
                 (str/includes? result "bad.clj"))))
       (finally
         (fs/delete-tree tmp-dir)))))
+
+(deftest refs-lists-every-kind-of-reference-and-no-shadowed-local
+  (let [root (fs/create-temp-dir {:prefix "refs"})
+        write (fn [path & lines]
+                (fs/create-dirs (fs/parent (fs/path root path)))
+                (spit (str (fs/path root path)) (str/join "\n" lines)))
+        refs (fn [opts] ((:handler (:refs core/ops-registry)) (merge {:dir (str root)} opts)))]
+    (try
+      (write "deps.edn" "{:paths [\"src\"]}")
+      (write "src/a/lib.clj" "(ns a.lib)" "(defn f [x] x)" "(defn own [] (f 1))" "(defn shadow [f] (f 2))")
+      (write "src/a/user.clj" "(ns a.user" "  (:require [a.lib :as l :refer [f]]))"
+             "(defn t [] (l/f 1))" "(defn u [] (map l/f [1]))")
+      (write "src/a/x.cljc" "(ns a.x (:require [a.lib :as l]))" "(defn g [] (l/f 2))")
+      (write "src/a/same_name.clj" "(ns a.same-name)" "(defn f [])" "(f)")
+      (write "only_tests/deps.edn" "{}")
+      (write "only_tests/test/o_test.clj" "(ns o-test (:require [a.lib :as l]))" "(l/f 1)")
+      (write "test/a/lib_test.clj" "(ns a.lib-test (:require [a.lib :as l]))" "(l/f 1)")
+      (is (= ["only_tests/test/o_test.clj:2 o-test/(top-level) alias-call"
+              "src/a/lib.clj:3 a.lib/own call"
+              "src/a/user.clj:2 a.user/(ns) refer"
+              "src/a/user.clj:3 a.user/t alias-call"
+              "src/a/user.clj:4 a.user/u value"
+              "src/a/x.cljc:2 a.x/g alias-call"
+              "test/a/lib_test.clj:2 a.lib-test/(top-level) alias-call"
+              "7 reference(s) to a.lib/f in 5 file(s); defined at src/a/lib.clj:2"]
+             (str/split-lines (refs {:sym 'a.lib/f}))))
+      (is (= "0 reference(s) to a.lib/none in 0 file(s); no definition found" (refs {:sym 'a.lib/none})))
+      (write "src/a/broken.clj" "(ns a.broken (:require [a.lib :as l]))" "(l/f 1)" "(def s \"open)")
+      (is (str/ends-with? (refs {:sym 'a.lib/f}) "may hide references in src/a/broken.clj"))
+      (is (every? #(= :invalid-symbol (:error-type (refs {:sym %}))) ['f "a.lib/" "#'a.lib/f"]))
+      (is (= :workspace-root-not-a-directory (:error-type (refs {:sym 'a.lib/f :dir (str root "/no")}))))
+      (finally (fs/delete-tree root)))))
