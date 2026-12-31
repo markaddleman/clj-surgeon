@@ -454,6 +454,14 @@
         (is (seq rs))
         (is (not-any? #(str/starts-with? (:file %) "test/") rs))))))
 
+(deftest refs-output-is-the-same-for-every-spelling-of-the-dir
+  (refs-with-fixture
+    (fn [dir]
+      (let [text #(core/run-refs {:dir % :sym "app.lib/target" :context true})]
+        (is (str/starts-with? (text dir) "src/app/"))
+        (doseq [spelling ["/." "/./" "/src/.."]]
+          (is (= (text dir) (text (str dir spelling)))))))))
+
 (deftest refs-finds-tests-of-a-project-whose-source-paths-hold-no-clojure
   (refs-with-fixture
     (fn [dir]

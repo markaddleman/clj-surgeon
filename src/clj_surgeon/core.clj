@@ -2138,7 +2138,7 @@
   "Cross-file references of one var, resolved by the clj-kondo analysis.
    See the registry entry for the arguments."
   [{:keys [dir include-tests context] output-format :format :as opts}]
-  (let [dir (try (str (fs/absolutize (or dir "."))) (catch Exception _e (str dir)))
+  (let [dir (try (str (fs/normalize (fs/absolutize (or dir ".")))) (catch Exception _e (str dir)))
         target (refs-target opts)]
     (cond
       (:error target) target

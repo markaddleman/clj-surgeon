@@ -920,6 +920,7 @@
   clj-surgeon.ls-tree-test/refs-is-a-registered-read-only-op
   clj-surgeon.ls-tree-test/refs-names-a-file-whose-syntax-error-can-hide-references
   clj-surgeon.ls-tree-test/refs-ns-of-source-reads-the-first-ns-form
+  clj-surgeon.ls-tree-test/refs-output-is-the-same-for-every-spelling-of-the-dir
   clj-surgeon.ls-tree-test/refs-parse-sym-splits-namespace-and-name
   clj-surgeon.ls-tree-test/refs-refusals-are-typed
   clj-surgeon.ls-tree-test/refs-usages-become-one-ref-for-each-position
