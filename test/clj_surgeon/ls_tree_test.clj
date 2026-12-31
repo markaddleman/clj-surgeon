@@ -454,6 +454,17 @@
         (is (seq rs))
         (is (not-any? #(str/starts-with? (:file %) "test/") rs))))))
 
+(deftest refs-finds-tests-of-a-project-whose-source-paths-hold-no-clojure
+  (refs-with-fixture
+    (fn [dir]
+      (fs/create-dirs (fs/path dir "checks/test"))
+      (spit (str dir "/checks/deps.edn") "{:paths [\"src\"]}\n")
+      (spit (str dir "/checks/test/only.clj")
+            "(ns only (:require [app.lib :as l]))\n(defn t [] (l/target 1))\n")
+      (let [files (fn [opts] (set (map :file (refs-edn dir (merge {:sym "app.lib/target"} opts)))))]
+        (is (contains? (files {}) "checks/test/only.clj"))
+        (is (not-any? #(str/includes? % "test/") (files {:include-tests false})))))))
+
 (deftest refs-fixture-file-and-form-name-the-same-var-as-sym
   (refs-with-fixture
     (fn [dir]

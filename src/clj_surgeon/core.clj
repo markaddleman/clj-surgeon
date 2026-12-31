@@ -2114,18 +2114,22 @@
 
 (defn- refs-source-files
   "Absolute .clj/.cljs/.cljc paths to search: the source paths of every build
-   file under `dir`, plus the `test` and `tests` directories next to each build
-   file when `include-tests` is true. With `include-tests` false, any file in a
+   file under `dir`, plus the `test` and `tests` directories of `dir` and next to
+   each build file when `include-tests` is true. Those are searched also when the
+   source paths of the project hold no Clojure files. With `include-tests` false, any file in a
    `test` or `tests` directory of its project is dropped."
   [dir include-tests]
-  (->> (discover-projects dir)
-       (mapcat (fn [{:keys [root files]}]
-                 (let [extra (when include-tests
-                               (mapcat #(find-clj-files (fs/path root %)) ["test" "tests"]))
-                       all (concat files extra)]
-                   (cond->> all
-                     (not include-tests) (remove #(refs-test-path? root %))))))
-       (map #(str (fs/absolutize %)))
+  (->> (concat
+        (mapcat (fn [{:keys [root files]}]
+                  (cond->> files
+                    (not include-tests) (remove #(refs-test-path? root %))))
+                (discover-projects dir))
+        (when include-tests
+          (for [project (cons dir (map fs/parent (find-build-files dir)))
+                tests ["test" "tests"]
+                file (find-clj-files (fs/path project tests))]
+            file)))
+       (map #(str (fs/normalize (fs/absolutize %))))
        distinct
        sort
        vec))
