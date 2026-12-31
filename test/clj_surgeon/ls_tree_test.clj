@@ -463,6 +463,17 @@
       (let [text (core/run-refs {:dir dir :sym "app.lib/target"})]
         (is (not (str/includes? text "(defn a")))))))
 
+(deftest refs-names-a-file-whose-syntax-error-can-hide-references
+  (refs-with-fixture
+    (fn [dir]
+      (is (not (str/includes? (core/run-refs {:dir dir :sym "app.lib/target"}) "Incomplete")))
+      (spit (str dir "/src/app/broken.clj")
+            "(ns app.broken (:require [app.lib :as l]))\n(defn b [] (l/target 1))\n(def s \"open)\n")
+      (is (str/ends-with? (core/run-refs {:dir dir :sym "app.lib/target"})
+            "\nIncomplete: syntax errors may hide references in src/app/broken.clj"))
+      (is (= ["src/app/broken.clj"]
+             (:incomplete-files (meta (refs-edn dir {:sym "app.lib/target"}))))))))
+
 (deftest refs-refusals-are-typed
   (refs-with-fixture
     (fn [dir]
