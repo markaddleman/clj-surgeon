@@ -23,6 +23,7 @@
    [clj-surgeon.intent-transaction :as intent-transaction]
    [clj-surgeon.move :as move]
    [clj-surgeon.outline :as outline]
+   [clj-surgeon.refs :as refs]
    [clj-surgeon.rename :as rename]
    [clj-surgeon.show-form :as show-form]
    [clj-surgeon.structural-lens :as structural-lens]
@@ -583,6 +584,28 @@
               (format-ls-tree-edn projects dir)
               (format-ls-tree-text projects dir))))))))
 
+(defn- run-refs
+  "Cross-file references of `:sym` under `:dir`, tests included."
+  [{:keys [sym dir]}]
+  (let [root (str (fs/canonicalize (or dir ".")))
+        target (when (or (symbol? sym) (string? sym)) (symbol sym))]
+    (cond
+      (not (and target (namespace target)))
+      {:error (str "Not a qualified symbol (expected my.ns/my-fn): " (pr-str sym))
+       :error-type :invalid-symbol}
+
+      (not (existing-directory? root))
+      {:error (str ":refs :dir must be an existing directory: " (pr-str root))
+       :error-type :workspace-root-not-a-directory}
+
+      :else
+      (->> (discover-projects root)
+           (mapcat (fn [{:keys [root files]}]
+                     (concat files (mapcat #(find-clj-files (fs/path root %)) ["test" "tests"]))))
+           (map #(str (fs/relativize root (fs/normalize %))))
+           distinct sort
+           (refs/find-refs target root)))))
+
 ;; ============================================================
 ;; Ops registry — single source of truth for dispatch + help
 ;; ============================================================
@@ -937,6 +960,15 @@
                        :examples  ["clj-surgeon :op :ls-tree :dir ."
                                    "clj-surgeon :op :ls-tree :dir ~/src.local/ :grep \"postgres|jdbc\""]
                        :category  :read}
+
+    :refs             {:handler  run-refs
+                       :desc     "Cross-file references of one var: call, alias-call, value or refer"
+                       :args     {:sym {:required true :desc "Qualified symbol my.ns/my-fn"}
+                                  :dir {:desc "Root to search (default \".\"); source paths of the build files, plus test/ and tests/"}}
+                       :workflow ["Each line is <file>:<line> <ns>/<top-level form> <kind>; the last line is the total."
+                                  "Not listed: a qualified use in a file that does not require the namespace, and files that the project's clj-kondo config excludes."]
+                       :examples ["clj-surgeon :op :refs :sym my.ns/my-fn"]
+                       :category :read}
 
     :mv               {:handler run-mv
                        :aliases [:mv-with-deps]
