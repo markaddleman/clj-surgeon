@@ -8,8 +8,10 @@
 ;; The sole BB inventory; the shared coordinator reads this EDN vector.
 (def namespaces
   '[clj-surgeon.jvm-error-test
+    split-closure-probe-test
     clj-surgeon.tmp-leak-support-test
     clj-surgeon.forms-test
+    clj-surgeon.forward-refs-test
     clj-surgeon.alias-migration-test
     clj-surgeon.agent-routing-test
     clj-surgeon.outline-test
@@ -27,6 +29,8 @@
     clj-surgeon.show-form-test
     clj-surgeon.structural-lens-test
     clj-surgeon.syntax-var-refs-test
+    clj-surgeon.usage-log-test
+    clj-surgeon.kondo-output-test
     clj-surgeon.lens-query-test
     clj-surgeon.memory-battery-test
     clj-surgeon.cljc.merge-test

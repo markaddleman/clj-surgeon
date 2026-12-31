@@ -94,6 +94,22 @@ is cut.
   same snapshot-bound facts without candidate emission. Cell B remains an
   experimental feasibility fixture, not an admitted performance route.
 
+### Removed
+
+- `bench/native-control/run.sh` and `run-schedule.sh`, the bash benchmark runner: replaced by the `run` and
+  `schedule` subcommands of `bench/native-control/run.clj` (identifiers validated before any filesystem call,
+  cleanup and receipts in try/finally, the process exit code is the run's).
+
+### Added
+
+- The CLI entry appends one line per operation dispatch to `$XDG_STATE_HOME/clj-surgeon/usage.jsonl`, else
+  `$HOME/.local/state/clj-surgeon/usage.jsonl`:
+  time, op, outcome, refusal or error code, duration, repository basename and agent kind. Never arguments,
+  paths or file text. `CLJ_SURGEON_USAGE_LOG=<path>` moves it, `CLJ_SURGEON_USAGE_LOG=off` disables it; the
+  test suite never writes the real log because only the CLI entry logs and tests that spawn it switch it off;
+  benchmark arms switch it off too; ls-tree's refusal path exits inside the op and is not counted
+  explicitly (usage-log boundary tests select temporary files). Mayor's ruling of 2026-11-23 (count use at the source).
+
 ### Fixed
 
 - Namespace split caller requires replace the retired entry at its exact position,

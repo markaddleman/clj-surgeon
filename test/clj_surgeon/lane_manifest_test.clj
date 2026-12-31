@@ -92,7 +92,7 @@
    witness exists to catch."
   (delay
     (set (map symbol
-              (re-seq #"clj-surgeon\.[a-z0-9.\-]+-test"
+              (re-seq #"(?:clj-surgeon\.[a-z0-9.\-]+|split-closure-probe)-test"
                       (slurp (io/file "test" "run_all.clj")))))))
 
 ;; ---------------------------------------------------------------------------
@@ -176,7 +176,7 @@
   ;; @spec TEST-ISO-001 -- an explicit runtime for every namespace, independent of cadence.
   (testing "every discovered test namespace has a closed runtime declaration"
     (let [runtimes @(requiring-resolve 'clj-surgeon.lane-manifest/namespace-runtimes)]
-      (is (= 163 (count runtimes)))
+      (is (= 167 (count runtimes)))
       (is (= (set (keys @on-disk)) (set (keys runtimes))))
       (is (= #{:bb :jvm} (set (vals runtimes))))
       (is (= :bb (get runtimes 'clj-surgeon.forms-test)))
@@ -432,7 +432,7 @@
         controls (edn/read-string (slurp (str root "portability-controls.edn")))
         markdown (slurp (str root "portability-census.md"))
         header (Long/parseLong (second (re-find #"All (\d+) assigned namespaces" markdown)))
-        rows (re-seq #"(?m)^\| (clj-surgeon\.[^ |]+) \| ([^|]+) \| ([^|]+) \| [^\n]*? \| ([a-z-]+)(?::[^\n]*)? \|$" markdown)
+        rows (re-seq #"(?m)^\| ((?:clj-surgeon\.|split-closure-probe-test)[^ |]*) \| ([^|]+) \| ([^|]+) \| [^\n]*? \| ([a-z-]+)(?::[^\n]*)? \|$" markdown)
         names (map (comp symbol second) rows)
         census (edn/read-string (slurp "test/clj_surgeon/deftest_census.edn"))]
     (is (= header (count controls) (count rows)))
@@ -865,7 +865,13 @@
    `census-ledger-path`; what stays here is the REASON, which no derivation can
    recover. Keyed by namespace name, so two branches adopting different
    namespaces merge without touching the same line."
-  '#{;; Former bb-only members: measured cadence adoption, attempt10/lane-moves.md.
+  '#{;; Upstream main, merged 2026-12-31 (usage log, split probe, forward refs),
+     ;; and the fork's own large-output test, which no lane had named.
+     clj-surgeon.forward-refs-test
+     clj-surgeon.kondo-output-test
+     clj-surgeon.usage-log-test
+     split-closure-probe-test
+     ;; Former bb-only members: measured cadence adoption, attempt10/lane-moves.md.
      clj-surgeon.agent-routing-test
      clj-surgeon.alias-migration-test
      clj-surgeon.analyze-test
