@@ -107,15 +107,18 @@
    the namespace is not enough: `solo/util/str.clj` also ends like `util.str`."
   [ns-name files]
   (let [suffix (ns->suffix ns-name)
-        hits (->> files (filter #(file-suffix-match? suffix %)) distinct sort
-                  (filterv #(declares-ns? ns-name %)))]
+        by-path (->> files (filter #(file-suffix-match? suffix %)) distinct sort vec)
+        hits (filterv #(declares-ns? ns-name %) by-path)]
     (case (count hits)
       1 {:file (first hits)}
-      0 (let [near (close-namespaces ns-name files)]
+      0 (let [near (vec (remove #{ns-name} (close-namespaces ns-name files)))]
           (cond-> {:error (str "Namespace not found under :dir: " ns-name
                                (if (seq near)
                                  (str ". Close names: " (str/join ", " near))
-                                 ""))
+                                 "")
+                               (when (seq by-path)
+                                 (str ". The path fits, but no readable ns form names it: "
+                                      (str/join ", " by-path))))
                    :error-type :namespace-not-found
                    :namespace ns-name}
             (seq near) (assoc :candidates near)))
