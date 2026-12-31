@@ -585,16 +585,16 @@
               (format-ls-tree-text projects dir))))))))
 
 (defn- run-show-form
-  "`:cat` entrance. `:sym` finds the file of its namespace under `:dir`."
+  "`:cat` entrance. `:sym` and `:syms` find the file of each namespace under `:dir`."
   [{:keys [dir] :as opts}]
-  (if-not (contains? opts :sym)
+  (if-not (some #(contains? opts %) [:sym :syms])
     (show-form/show opts)
     (let [conflicts (filterv #(contains? opts %)
                              [:file :form :forms :line :contains :spec :spec-file :format])
           root (str (fs/absolutize (or dir ".")))]
       (cond
         (seq conflicts)
-        {:error ":sym cannot combine with another read selector"
+        {:error ":sym and :syms cannot combine with another read selector"
          :error-type :conflicting-read-inputs
          :conflicting-keys conflicts}
 
@@ -902,9 +902,10 @@
     :show-form        {:handler  run-show-form
                        :desc     "Show exact top-level forms from one file snapshot or one guarded cross-file manifest"
                        :aliases  [:cat]
-                       :args     {:file     {:required true :desc "Clojure source file (not needed with :sym)"}
+                       :args     {:file     {:required true :desc "Clojure source file (not needed with :sym or :syms)"}
                                   :sym      {:desc "Qualified symbol my.ns/my-fn; its file is found under :dir"}
-                                  :dir      {:desc "Root for :sym (default \".\"); source paths of the build files, as :ls-tree"}
+                                  :syms     {:desc "EDN vector of qualified symbols, such as '[a.b/c d.e/f]'; may span files"}
+                                  :dir      {:desc "Root for :sym and :syms (default \".\"); source paths of the build files, as :ls-tree"}
                                   :form     {:desc "Unqualified top-level name; supply exactly one selector"}
                                   :forms    {:desc "Nonempty EDN vector of up to 50 unique top-level names; supply exactly one selector"}
                                   :line     {:desc "Positive one-based line; supply exactly one selector"}
@@ -931,6 +932,7 @@
                                   "On ambiguity, stop and refine the selector; the command never chooses the first match."]
                        :examples ["clj-surgeon :op :cat :file src/my/ns.clj :form transition!"
                                   "clj-surgeon :op :cat :sym my.ns/transition!"
+                                  "clj-surgeon :op :cat :syms '[my.ns/transition! my.other/route]'"
                                   "clj-surgeon :op :cat :file src/my/ns.clj :forms '[transition! validate-state]'"
                                   "printf '%s\n' '{:reads [{:file \"src/a.clj\" :forms [start stop]} {:file \"src/b.clj\" :forms [route]}] :expect {:file-count 2 :form-count 3}}' | clj-surgeon :op :cat :spec-file - :format :semantic"
                                   "clj-surgeon :op :cat :file src/my/ns.clj :line 1134"
@@ -1301,7 +1303,7 @@
                                                        (not (contains? opts arg))
                                                        (not (and (= canonical :show-form)
                                                                  (= arg :file)
-                                                                 (or (contains? opts :spec) (contains? opts :sym)))))
+                                                                 (some #(contains? opts %) [:spec :sym :syms]))))
                                               arg)))
                                     vec)]
                    (if (seq missing)

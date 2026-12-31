@@ -1250,4 +1250,18 @@
           (is (= expected (:error-type (cat-op opts)))))
         (is (= :namespace-not-found (:error-type (cat-op {:sym 'demo.wrong/f})))
             "a file that declares another namespace is not read"))
+      (testing ":syms keeps the order in one file and is all or nothing over several"
+        (write "src/demo/b.clj" "(ns demo.b)\n(def x 1)\n(def y 2)\n")
+        (is (= '[y x] (mapv :name (:forms (cat-op {:syms '[demo.b/y demo.b/x]})))))
+        (let [result (cat-op {:syms '[demo.a-one/f demo.b/y]})]
+          (is (= [2 2] ((juxt :file-count :form-count) result)))
+          (is (= '[f y] (mapcat #(map :name (:forms %)) (:files result)))))
+        (doseq [[expected syms] {:namespace-not-found '[demo.b/y demo.no/f]
+                                 :symbol-resolution-failed '[demo.no/f y demo.b/y]
+                                 :invalid-syms []}]
+          (let [result (cat-op {:syms syms})]
+            (is (= expected (:error-type result)))
+            (is (not-any? #(contains? result %) [:files :forms :source]))))
+        (is (:error (cat-op {:syms '[demo.a-one/f demo.b/none]})) "an unknown name returns no partial source")
+        (is (:error (cat-op {:syms '[demo.b/y demo.b/y]})) "a repeated name is refused"))
       (finally (fs/delete-tree root)))))
