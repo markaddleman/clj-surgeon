@@ -1,9 +1,9 @@
 (ns clj-surgeon.forward-refs
   "Detect forward references using clj-kondo analysis."
   (:require
-   [babashka.fs :as fs]
    [cheshire.core :as json]
    [clj-surgeon.mcp-process :as process-env]
+   [clojure.java.io :as io]
    [clojure.string :as str]))
 
 (def kondo-finished-exits
@@ -29,12 +29,12 @@
   working directory that finds the configuration written for that file. Nearest
   wins, which selects the inner project when one repository nests several."
   [file exists?]
-  (loop [dir (fs/parent (fs/absolutize file))]
+  (loop [dir (.getParentFile (.getAbsoluteFile (io/file (str file))))]
     (when dir
-      (if (some (fn [marker] (exists? (str (fs/path dir marker))))
+      (if (some (fn [marker] (exists? (str (io/file dir marker))))
                 project-root-markers)
         (str dir)
-        (recur (fs/parent dir))))))
+        (recur (.getParentFile ^java.io.File dir))))))
 
 (defn admit-analysis-result
   "Admit completed clj-kondo analysis: exit 0 means no findings, 2 warnings,
@@ -79,13 +79,13 @@
       (invalid nil))))
 
 (defn- run-kondo [file]
-  (let [command ["clj-kondo" "--lint" (str (fs/absolutize file))
+  (let [command ["clj-kondo" "--lint" (.getAbsolutePath (io/file (str file)))
                  "--config"
                  "{:output {:format :json} :analysis {:var-definitions true :var-usages true}}"]
         result (try
                  (process-env/run-bounded!
                    {:command command
-                    :cwd (or (project-root-for file fs/exists?)
+                    :cwd (or (project-root-for file #(.exists (io/file %)))
                              (System/getProperty "user.dir"))
                     :timeout-ms 120000
                     :visible-byte-limit kondo-output-limit})
