@@ -275,16 +275,27 @@
           []))
       (catch Exception _e []))))
 
+(defn- declared-paths
+  "The entries of a `:paths` or `:source-paths` value, [\"src\"] when it is not a
+   list. A keyword entry of deps.edn stands for the paths of that alias."
+  [paths aliases]
+  (if (sequential? paths)
+    (->> paths
+         (mapcat #(let [alias-paths (get aliases %)]
+                    (if (sequential? alias-paths) alias-paths [%])))
+         vec)
+    ["src"]))
+
 (defn source-paths-from-config
   "Pure: given a build filename and its parsed content, return source paths.
    Defaults to [\"src\"] when paths not specified."
   [filename content]
   (case filename
-    "deps.edn"    (or (:paths content) ["src"])
-    "bb.edn"      (or (:paths content) ["src"])
+    "deps.edn"    (declared-paths (:paths content) (:aliases content))
+    "bb.edn"      (declared-paths (:paths content) nil)
     "project.clj" (let [kvs (drop 3 content)
                         m (apply hash-map kvs)]
-                    (or (:source-paths m) ["src"]))
+                    (declared-paths (:source-paths m) nil))
     ["src"]))
 
 ;; @spec MCP-OP-SHELL-ARGV-005
@@ -521,6 +532,15 @@
           (seq (nul-separated-paths (:out result)))))
       (catch Exception _e nil))))
 
+(defn- one-spelling-per-file
+  "Drop a file that is listed again under another spelling or through a link."
+  [files]
+  (vals (reduce (fn [seen file]
+                  (let [real (try (str (fs/real-path file)) (catch Exception _e file))]
+                    (if (contains? seen real) seen (assoc seen real file))))
+                {}
+                files)))
+
 (defn- discover-projects
   "Find projects under dir via build files. Returns [{:name :root :files}].
    Falls back to recursive scan if no build files found."
@@ -534,12 +554,13 @@
            (map (fn [[root files]]
                   (let [;; @spec MCP-OP-SHELL-ARGV-006
                         fenced (fenced-source-paths root (distinct (mapcat extract-source-paths files)))
-                        src-paths (:paths fenced)
+                        src-paths (distinct (map #(str (fs/normalize %)) (:paths fenced)))
                         root-path (fs/path root)
                         clj-files (->> src-paths
                                        (mapcat #(find-clj-files (fs/path root %)))
                                        (map str)
-                                       distinct
+                                       sort
+                                       one-spelling-per-file
                                        sort
                                        vec)]
                     {:name (str (fs/file-name root-path))

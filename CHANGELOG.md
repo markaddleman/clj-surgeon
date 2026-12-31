@@ -112,6 +112,7 @@ is cut.
 
 - A project with `deps.edn` and `bb.edn` in one folder is read with the source paths of both. Only the build
   file that was found first counted, so `:ls-tree` and `:cat :sym` could leave out all of `src/`.
+  With `:grep`, `:ls-tree` still reads each build file on its own.
 
 - Namespace split caller requires replace the retired entry at its exact position,
   including unsorted host groups. A live workspace nREPL now runs affected reloads
