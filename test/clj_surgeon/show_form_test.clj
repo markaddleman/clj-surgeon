@@ -1226,3 +1226,28 @@
         (is (str/includes? normalized "distinctive text") surface)))
     (is (not (str/includes? help "rg -n"))
         "show-form help must teach the one-call contains route")))
+
+(deftest cat-sym-reads-a-form-without-a-file
+  (let [root (fs/create-temp-dir {:prefix "cat-symbol"})
+        write (fn [path source]
+                (fs/create-dirs (fs/parent (fs/path root path)))
+                (spit (str (fs/path root path)) source))
+        cat-op (fn [opts] ((:handler (:show-form core/ops-registry)) (merge {:dir (str root)} opts)))]
+    (try
+      (write "deps.edn" "{:paths [\"src\"]}")
+      (write "src/demo/a_one.clj" "(ns demo.a-one)\n(defn f [m]\n  (:f m)) ; kept\n")
+      (write "src/other/demo/a_one.clj" "(ns other.demo.a-one)\n(defn f [_] :other)\n")
+      (write "src/demo/wrong.clj" "(ns wrong.name)\n(defn f [] 1)\n")
+      (testing "the same record as :file F :form NAME, from the exact namespace only"
+        (let [result (cat-op {:sym 'demo.a-one/f})]
+          (is (= "(defn f [m]\n  (:f m))" (:source result)))
+          (is (= result (show-form/show {:file (:file result) :form 'f})))))
+      (testing "refusals"
+        (doseq [[expected opts] {:namespace-not-found {:sym 'a-one/f}
+                                 :invalid-symbol {:sym 'f}
+                                 :conflicting-read-inputs {:sym 'demo.a-one/f :form 'f}
+                                 :workspace-root-not-a-directory {:sym 'demo.a-one/f :dir (str root "/no")}}]
+          (is (= expected (:error-type (cat-op opts)))))
+        (is (= :namespace-not-found (:error-type (cat-op {:sym 'demo.wrong/f})))
+            "a file that declares another namespace is not read"))
+      (finally (fs/delete-tree root)))))

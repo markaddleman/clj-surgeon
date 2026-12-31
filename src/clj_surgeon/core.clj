@@ -11,6 +11,7 @@
    [babashka.fs :as fs]
    [babashka.process]
    [clj-surgeon.analyze :as analyze]
+   [clj-surgeon.cat-symbol :as cat-symbol]
    [clj-surgeon.cljc.analyze :as cljc-analyze]
    [clj-surgeon.cljc.merge :as cljc-merge]
    [clj-surgeon.cljc.require-ops :as cljc-req]
@@ -583,6 +584,26 @@
               (format-ls-tree-edn projects dir)
               (format-ls-tree-text projects dir))))))))
 
+(defn- run-show-form
+  "`:cat` entrance. `:sym` finds the file of its namespace under `:dir`."
+  [{:keys [dir] :as opts}]
+  (if-not (contains? opts :sym)
+    (show-form/show opts)
+    (let [conflicts (filterv #(contains? opts %)
+                             [:file :form :forms :line :contains :spec :spec-file :format])
+          root (str (fs/absolutize (or dir ".")))]
+      (cond
+        (seq conflicts)
+        {:error ":sym cannot combine with another read selector"
+         :error-type :conflicting-read-inputs
+         :conflicting-keys conflicts}
+
+        (not (existing-directory? root))
+        {:error (str ":cat :dir must be an existing directory: " (pr-str root))
+         :error-type :workspace-root-not-a-directory}
+
+        :else (cat-symbol/show opts (mapcat :files (discover-projects root)))))))
+
 ;; ============================================================
 ;; Ops registry — single source of truth for dispatch + help
 ;; ============================================================
@@ -878,10 +899,12 @@
                        :examples  ["clj-surgeon :op :ls :file src/my/ns.clj"]
                        :category  :read}
 
-    :show-form        {:handler  show-form/show
+    :show-form        {:handler  run-show-form
                        :desc     "Show exact top-level forms from one file snapshot or one guarded cross-file manifest"
                        :aliases  [:cat]
-                       :args     {:file     {:required true :desc "Clojure source file"}
+                       :args     {:file     {:required true :desc "Clojure source file (not needed with :sym)"}
+                                  :sym      {:desc "Qualified symbol my.ns/my-fn; its file is found under :dir"}
+                                  :dir      {:desc "Root for :sym (default \".\"); source paths of the build files, as :ls-tree"}
                                   :form     {:desc "Unqualified top-level name; supply exactly one selector"}
                                   :forms    {:desc "Nonempty EDN vector of up to 50 unique top-level names; supply exactly one selector"}
                                   :line     {:desc "Positive one-based line; supply exactly one selector"}
@@ -907,6 +930,7 @@
                                   "Read :source as the exact parsed form and :source-hash as the complete file snapshot."
                                   "On ambiguity, stop and refine the selector; the command never chooses the first match."]
                        :examples ["clj-surgeon :op :cat :file src/my/ns.clj :form transition!"
+                                  "clj-surgeon :op :cat :sym my.ns/transition!"
                                   "clj-surgeon :op :cat :file src/my/ns.clj :forms '[transition! validate-state]'"
                                   "printf '%s\n' '{:reads [{:file \"src/a.clj\" :forms [start stop]} {:file \"src/b.clj\" :forms [route]}] :expect {:file-count 2 :form-count 3}}' | clj-surgeon :op :cat :spec-file - :format :semantic"
                                   "clj-surgeon :op :cat :file src/my/ns.clj :line 1134"
@@ -1277,7 +1301,7 @@
                                                        (not (contains? opts arg))
                                                        (not (and (= canonical :show-form)
                                                                  (= arg :file)
-                                                                 (contains? opts :spec))))
+                                                                 (or (contains? opts :spec) (contains? opts :sym)))))
                                               arg)))
                                     vec)]
                    (if (seq missing)
