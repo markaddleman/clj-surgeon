@@ -377,9 +377,9 @@
   [n total-ms]
   (let [lane (lm/lane-of n)]
     (when (contains? (get iso/enforced-intents-by-lane lane #{}) "TEST-ISO-007")
-      (let [budget (get iso/namespace-budget-overrides n
-                        (get iso/lane-default-budget-ms lane
-                             iso/default-namespace-budget-ms))]
+      (let [budget (iso/scaled-ms (get iso/namespace-budget-overrides n
+                                       (get iso/lane-default-budget-ms lane
+                                            iso/default-namespace-budget-ms)))]
         (when (> total-ms budget)
           {:intent "TEST-ISO-007" :namespace n :resource "time budget"
            :detail (format (str "ran for %d ms, over its %d ms budget; declare an override in "
@@ -1191,15 +1191,15 @@
                   ;; lane is held to; the parallel makespan is reported
                   ;; separately and never substituted for it.
                   (keep (fn [[lane rs]]
-                          (iso/lane-budget-violation (System/getenv) lane (reduce + (map :elapsed-ms rs))))
+                          (iso/lane-budget-violation lane (reduce + (map :elapsed-ms rs))))
                         (when isolation? (group-by (comp lm/lane-of :namespace) runs))))]
      (binding [*out* *err*]
        (println (format "makespan: %d ms" wall-ms))
        (doseq [[lane sum] (sort-by (comp str key) (:lane-sums-ms (run-measurements runs lanes wall-ms)))]
          (println (format "cadence %s: serial-equivalent %d ms; budget %s ms"
-                          lane sum (or (iso/lane-budget (System/getenv) lane) "missing"))))
+                          lane sum (or (iso/lane-budget lane) "missing"))))
        (println (format "bb-runtime: serial-equivalent %d ms; budget %d ms; makespan %s ms"
-                        bb-sum (:bb iso/lane-budget-ms) (or bb-span "unmeasured")))
+                        bb-sum (iso/lane-budget :bb) (or bb-span "unmeasured")))
        (println (format "\nnamespace walls (%d, slowest first, serial-equivalent total %d ms):"
                         (count runs) (reduce + (map :elapsed-ms runs))))
        (doseq [r (sort-by (comp - :elapsed-ms) runs)]

@@ -280,8 +280,8 @@ it); the battery lane to 007 alone (it exists to launch cold child JVMs).
   shall have its own budget -- the fast lane's is the 60 s the partition
   exists to buy -- because 38 namespaces each inside an 8 s ceiling can still
   sum to five minutes, and the sum is the number the fleet pays. On a GitHub
-  machine (`GITHUB_ACTIONS` is `true`) the fast lane's budget is 90 s, because
-  the same tests took 38 to 66 s there.
+  machine (`GITHUB_ACTIONS` is `true`) every time budget is 1.5 times as long,
+  because its machines differ widely in speed.
   *Witness:* `clj-surgeon.ns-isolation-test/a-namespace-over-its-budget-fails-with-its-wall`
   (at the ceiling passes, one ms past it refuses),
   `.../the-lane-total-has-its-own-budget-because-the-sum-is-what-the-fleet-pays`.

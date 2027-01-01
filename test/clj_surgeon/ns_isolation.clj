@@ -68,17 +68,27 @@
    :integration 240000
    :battery 1800000})
 
-(def github-fast-lane-budget-ms
-  "@spec TEST-ISO-007 -- the fast lane's ceiling on a GitHub machine. The same
-   tests took 38 to 66 s there on five machines, with no failed test."
-  90000)
+(defn time-scale
+  "@spec TEST-ISO-007 -- the factor for every time budget under the process
+   environment `env`. A GitHub machine gets 3/2: the same tests took 38 to
+   66 s in the fast lane there on six machines, with no failed test."
+  [env]
+  (if (= "true" (get env "GITHUB_ACTIONS")) 3/2 1))
+
+(def ^:dynamic *time-scale*
+  "@spec TEST-ISO-007 -- the factor of this process. A test that pins a budget
+   binds it to 1."
+  (time-scale (System/getenv)))
+
+(defn scaled-ms
+  "@spec TEST-ISO-007 -- the budget `ms` on this machine."
+  [ms]
+  (long (* ms *time-scale*)))
 
 (defn lane-budget
-  "@spec TEST-ISO-007 -- the ceiling of `lane` under the process environment `env`."
-  [env lane]
-  (if (and (= :fast lane) (= "true" (get env "GITHUB_ACTIONS")))
-    github-fast-lane-budget-ms
-    (get lane-budget-ms lane)))
+  "@spec TEST-ISO-007 -- the ceiling of `lane` on this machine."
+  [lane]
+  (some-> (get lane-budget-ms lane) scaled-ms))
 
 (def lane-default-budget-ms
   "@spec TEST-ISO-007 -- the per-namespace default, BY LANE. A lane is a cost
@@ -681,7 +691,7 @@
   "@spec TEST-ISO-007"
   [ns-sym before after overrides default-ms]
   (let [ms (quot (- (:instant-ns after) (:instant-ns before)) 1000000)
-        budget (get overrides ns-sym default-ms)]
+        budget (scaled-ms (get overrides ns-sym default-ms))]
     (if (> ms budget)
       [(violation "TEST-ISO-007" ns-sym "time budget"
                   (format "ran for %d ms, over its %d ms budget; declare an override in clj-surgeon.ns-isolation/namespace-budget-overrides WITH the reason, or move it to a slower lane"
@@ -741,13 +751,12 @@
 
 (defn lane-budget-violation
   "@spec TEST-ISO-007 -- the lane total, which is the number the fleet pays."
-  ([lane total-ms] (lane-budget-violation {} lane total-ms))
-  ([env lane total-ms]
-   (when-let [budget (lane-budget env lane)]
-     (when (> total-ms budget)
-       (violation "TEST-ISO-007" lane "lane time budget"
-                  (format "the %s lane took %d ms, over its %d ms budget"
-                          (name lane) total-ms budget))))))
+  [lane total-ms]
+  (when-let [budget (lane-budget lane)]
+    (when (> total-ms budget)
+      (violation "TEST-ISO-007" lane "lane time budget"
+                 (format "the %s lane took %d ms, over its %d ms budget"
+                         (name lane) total-ms budget)))))
 
 ;; ---------------------------------------------------------------------------
 ;; @spec TEST-ISO-004 -- the port-0 allocator and its ledger.

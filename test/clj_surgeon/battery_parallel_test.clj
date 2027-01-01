@@ -17,7 +17,10 @@
    [clojure.edn :as edn]
    [clojure.java.io :as io]
    [clojure.string :as str]
-   [clojure.test :refer [deftest is testing]]))
+   [clojure.test :refer [deftest is testing use-fixtures]]))
+
+;; These tests pin budgets as written, also on a GitHub machine.
+(use-fixtures :each (fn [run] (binding [iso/*time-scale* 1] (run))))
 
 (def ^:private walls
   '{clj-surgeon.a-test 400000

@@ -115,7 +115,7 @@
   [runs]
   (->> (group-by (comp lm/lane-of :namespace) runs)
        (keep (fn [[lane rs]]
-               (iso/lane-budget-violation (System/getenv) lane (reduce + (map :elapsed-ms rs)))))
+               (iso/lane-budget-violation lane (reduce + (map :elapsed-ms rs)))))
        vec))
 
 (defn report-isolation!

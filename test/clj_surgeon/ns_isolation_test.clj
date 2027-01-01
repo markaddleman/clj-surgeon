@@ -28,7 +28,10 @@
    [clojure.edn :as edn]
    [clojure.java.io :as io]
    [clojure.string :as str]
-   [clojure.test :refer [deftest is testing]]))
+   [clojure.test :refer [deftest is testing use-fixtures]]))
+
+;; These tests pin budgets as written, also on a GitHub machine.
+(use-fixtures :each (fn [run] (binding [iso/*time-scale* 1] (run))))
 
 (def ^:private subject 'clj-surgeon.planted-test)
 
@@ -495,13 +498,17 @@
       (is (str/includes? (iso/message v) "bb lane took 343103 ms"))
       (is (str/includes? (iso/message v) "343102 ms"))))
   (testing "the fast lane's ceiling is the 60 s the partition exists to buy"
-    (is (= 60000 (iso/lane-budget {} :fast) (iso/lane-budget {"GITHUB_ACTIONS" "false"} :fast))))
-  (testing "a GitHub machine gets 90 s for the fast lane, and for no other lane"
-    (let [github {"GITHUB_ACTIONS" "true"}]
-      (is (nil? (iso/lane-budget-violation github :fast 90000)))
-      (is (some? (iso/lane-budget-violation github :fast 90001)))
-      (doseq [lane [:bb :integration :battery]]
-        (is (= (get iso/lane-budget-ms lane) (iso/lane-budget github lane))))))
+    (is (= 60000 (iso/lane-budget :fast))))
+  (testing "a GitHub machine gets 1.5 times every budget, and no other machine does"
+    (is (= [3/2 1 1] (map iso/time-scale [{"GITHUB_ACTIONS" "true"} {"GITHUB_ACTIONS" "false"} {}])))
+    (binding [iso/*time-scale* 3/2]
+      (is (= {:fast 90000 :bb 514653 :integration 360000 :battery 2700000}
+             (into {} (map (juxt identity iso/lane-budget)) (keys iso/lane-budget-ms))))
+      (is (nil? (iso/lane-budget-violation :fast 90000)))
+      (is (some? (iso/lane-budget-violation :fast 90001)))
+      (let [run (fn [ms] (iso/budget-violations 'a.b {:instant-ns 0} {:instant-ns (* ms 1000000)} {} 8000))]
+        (is (empty? (run 12000)))
+        (is (= 1 (count (run 12001)))))))
   (testing "at the ceiling passes; past it refuses, naming the lane and both numbers"
     (is (nil? (iso/lane-budget-violation :fast 60000)))
     (let [m (iso/message (iso/lane-budget-violation :fast 60001))]
