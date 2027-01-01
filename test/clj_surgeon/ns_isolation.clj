@@ -68,6 +68,18 @@
    :integration 240000
    :battery 1800000})
 
+(def github-fast-lane-budget-ms
+  "@spec TEST-ISO-007 -- the fast lane's ceiling on a GitHub machine. The same
+   tests took 38 to 66 s there on five machines, with no failed test."
+  90000)
+
+(defn lane-budget
+  "@spec TEST-ISO-007 -- the ceiling of `lane` under the process environment `env`."
+  [env lane]
+  (if (and (= :fast lane) (= "true" (get env "GITHUB_ACTIONS")))
+    github-fast-lane-budget-ms
+    (get lane-budget-ms lane)))
+
 (def lane-default-budget-ms
   "@spec TEST-ISO-007 -- the per-namespace default, BY LANE. A lane is a cost
    class, so one default across all three is either useless for the fast lane
@@ -729,12 +741,13 @@
 
 (defn lane-budget-violation
   "@spec TEST-ISO-007 -- the lane total, which is the number the fleet pays."
-  [lane total-ms]
-  (when-let [budget (get lane-budget-ms lane)]
-    (when (> total-ms budget)
-      (violation "TEST-ISO-007" lane "lane time budget"
-                 (format "the %s lane took %d ms, over its %d ms budget"
-                         (name lane) total-ms budget)))))
+  ([lane total-ms] (lane-budget-violation {} lane total-ms))
+  ([env lane total-ms]
+   (when-let [budget (lane-budget env lane)]
+     (when (> total-ms budget)
+       (violation "TEST-ISO-007" lane "lane time budget"
+                  (format "the %s lane took %d ms, over its %d ms budget"
+                          (name lane) total-ms budget))))))
 
 ;; ---------------------------------------------------------------------------
 ;; @spec TEST-ISO-004 -- the port-0 allocator and its ledger.

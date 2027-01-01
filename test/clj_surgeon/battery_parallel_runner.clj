@@ -1191,13 +1191,13 @@
                   ;; lane is held to; the parallel makespan is reported
                   ;; separately and never substituted for it.
                   (keep (fn [[lane rs]]
-                          (iso/lane-budget-violation lane (reduce + (map :elapsed-ms rs))))
+                          (iso/lane-budget-violation (System/getenv) lane (reduce + (map :elapsed-ms rs))))
                         (when isolation? (group-by (comp lm/lane-of :namespace) runs))))]
      (binding [*out* *err*]
        (println (format "makespan: %d ms" wall-ms))
        (doseq [[lane sum] (sort-by (comp str key) (:lane-sums-ms (run-measurements runs lanes wall-ms)))]
          (println (format "cadence %s: serial-equivalent %d ms; budget %s ms"
-                          lane sum (get iso/lane-budget-ms lane "missing"))))
+                          lane sum (or (iso/lane-budget (System/getenv) lane) "missing"))))
        (println (format "bb-runtime: serial-equivalent %d ms; budget %d ms; makespan %s ms"
                         bb-sum (:bb iso/lane-budget-ms) (or bb-span "unmeasured")))
        (println (format "\nnamespace walls (%d, slowest first, serial-equivalent total %d ms):"

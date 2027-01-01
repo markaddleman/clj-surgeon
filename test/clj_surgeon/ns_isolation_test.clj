@@ -495,7 +495,13 @@
       (is (str/includes? (iso/message v) "bb lane took 343103 ms"))
       (is (str/includes? (iso/message v) "343102 ms"))))
   (testing "the fast lane's ceiling is the 60 s the partition exists to buy"
-    (is (= 60000 (get iso/lane-budget-ms :fast))))
+    (is (= 60000 (iso/lane-budget {} :fast) (iso/lane-budget {"GITHUB_ACTIONS" "false"} :fast))))
+  (testing "a GitHub machine gets 90 s for the fast lane, and for no other lane"
+    (let [github {"GITHUB_ACTIONS" "true"}]
+      (is (nil? (iso/lane-budget-violation github :fast 90000)))
+      (is (some? (iso/lane-budget-violation github :fast 90001)))
+      (doseq [lane [:bb :integration :battery]]
+        (is (= (get iso/lane-budget-ms lane) (iso/lane-budget github lane))))))
   (testing "at the ceiling passes; past it refuses, naming the lane and both numbers"
     (is (nil? (iso/lane-budget-violation :fast 60000)))
     (let [m (iso/message (iso/lane-budget-violation :fast 60001))]
