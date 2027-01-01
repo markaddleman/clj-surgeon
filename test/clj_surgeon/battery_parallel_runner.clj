@@ -102,11 +102,12 @@
 
 (def lane-timeout-ms
   "A lane that has not finished by this wall is DESTROYED, tree and all, and
-   named as a failure. The battery's own TEST-ISO-007 lane ceiling is 1800 s;
+   named as a failure. The battery's own TEST-ISO-007 lane ceiling is 1800 s
+   (longer on a GitHub machine, by the same factor);
    a lane holding at most a fraction of the work and still running past it is
    wedged, and a wedged lane must fail loudly rather than hold the landing
    gate open forever."
-  (long (* 30 60 1000)))
+  (iso/scaled-ms 1800000))
 
 (def default-lanes
   "Lanes when the caller names none. Measured on anvil-server (16 cores,
@@ -377,9 +378,9 @@
   [n total-ms]
   (let [lane (lm/lane-of n)]
     (when (contains? (get iso/enforced-intents-by-lane lane #{}) "TEST-ISO-007")
-      (let [budget (get iso/namespace-budget-overrides n
-                        (get iso/lane-default-budget-ms lane
-                             iso/default-namespace-budget-ms))]
+      (let [budget (iso/scaled-ms (get iso/namespace-budget-overrides n
+                                       (get iso/lane-default-budget-ms lane
+                                            iso/default-namespace-budget-ms)))]
         (when (> total-ms budget)
           {:intent "TEST-ISO-007" :namespace n :resource "time budget"
            :detail (format (str "ran for %d ms, over its %d ms budget; declare an override in "
@@ -1197,9 +1198,9 @@
        (println (format "makespan: %d ms" wall-ms))
        (doseq [[lane sum] (sort-by (comp str key) (:lane-sums-ms (run-measurements runs lanes wall-ms)))]
          (println (format "cadence %s: serial-equivalent %d ms; budget %s ms"
-                          lane sum (get iso/lane-budget-ms lane "missing"))))
+                          lane sum (or (iso/lane-budget lane) "missing"))))
        (println (format "bb-runtime: serial-equivalent %d ms; budget %d ms; makespan %s ms"
-                        bb-sum (:bb iso/lane-budget-ms) (or bb-span "unmeasured")))
+                        bb-sum (iso/lane-budget :bb) (or bb-span "unmeasured")))
        (println (format "\nnamespace walls (%d, slowest first, serial-equivalent total %d ms):"
                         (count runs) (reduce + (map :elapsed-ms runs))))
        (doseq [r (sort-by (comp - :elapsed-ms) runs)]

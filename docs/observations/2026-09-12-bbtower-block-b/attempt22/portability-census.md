@@ -1,8 +1,8 @@
 # Portability census
 
-Generated 2026-09-14T09:40:08.305921+00:00. Counts in cells are tests/failures/errors. All 163 assigned namespaces are listed.
+Generated 2026-12-31T22:12:55.374066040Z. Counts in cells are tests/failures/errors. All 167 assigned namespaces are listed.
 
-Commands and subjects are in controls/*.command.edn; each .edn has its adjacent .log. The configured bb runtime is load-probed. A load incompatibility is explicitly accounted for, with no passing test or alternate-runtime claim. Every namespace that loads on bb receives a complete JVM and bb control, serially.
+Commands and subjects are in controls/*.command.edn; each .edn has its adjacent .log. The configured bb runtime is load-probed first. A load incompatibility is explicitly accounted for, with no passing test or alternate-runtime claim. Every namespace that loads on bb receives a complete JVM and bb control, serially.
 
 A non-portable result refuses portability by namespace until repaired. No runtime assignment is changed to the passing side. Historical cost measurements are unchanged.
 
@@ -37,6 +37,7 @@ A non-portable result refuses portability by namespace until repaired. No runtim
 | clj-surgeon.file-ops-test | :bb | :fast | [passed (1/0/0)](controls/clj-surgeon.file-ops-test-jvm-test.control.edn) | [passed (1/0/0)](controls/clj-surgeon.file-ops-test-bb-test.control.edn) | portable |
 | clj-surgeon.fix-declares-test | :bb | :fast | [passed (13/0/0)](controls/clj-surgeon.fix-declares-test-jvm-test.control.edn) | [passed (13/0/0)](controls/clj-surgeon.fix-declares-test-bb-test.control.edn) | portable |
 | clj-surgeon.forms-test | :bb | :fast | [passed (24/0/0)](controls/clj-surgeon.forms-test-jvm-test.control.edn) | [passed (24/0/0)](controls/clj-surgeon.forms-test-bb-test.control.edn) | portable |
+| clj-surgeon.forward-refs-test | :bb | :fast | [passed (14/0/0)](controls/clj-surgeon.forward-refs-test-jvm-test.control.edn) | [passed (14/0/0)](controls/clj-surgeon.forward-refs-test-bb-test.control.edn) | portable |
 | clj-surgeon.help-test | :bb | :battery | [passed (58/0/0)](controls/clj-surgeon.help-test-jvm-test.control.edn) | [passed (58/0/0)](controls/clj-surgeon.help-test-bb-test.control.edn) | portable |
 | clj-surgeon.helper-extraction-test | :bb | :fast | [passed (34/0/0)](controls/clj-surgeon.helper-extraction-test-jvm-test.control.edn) | [passed (34/0/0)](controls/clj-surgeon.helper-extraction-test-bb-test.control.edn) | portable |
 | clj-surgeon.insert-forms-parity-test | :bb | :battery | [passed (1/0/0)](controls/clj-surgeon.insert-forms-parity-test-jvm-test.control.edn) | [passed (1/0/0)](controls/clj-surgeon.insert-forms-parity-test-bb-test.control.edn) | portable |
@@ -46,6 +47,7 @@ A non-portable result refuses portability by namespace until repaired. No runtim
 | clj-surgeon.install-test | :bb | :battery | [passed (13/0/0)](controls/clj-surgeon.install-test-jvm-test.control.edn) | [passed (13/0/0)](controls/clj-surgeon.install-test-bb-test.control.edn) | portable |
 | clj-surgeon.intent-transaction-test | :jvm | :battery | [passed (69/0/0)](controls/clj-surgeon.intent-transaction-test-jvm-test.control.edn) | [passed (69/0/0)](controls/clj-surgeon.intent-transaction-test-bb-test.control.edn) | portable |
 | clj-surgeon.jvm-error-test | :bb | :fast | [passed (5/0/0)](controls/clj-surgeon.jvm-error-test-jvm-test.control.edn) | [passed (5/0/0)](controls/clj-surgeon.jvm-error-test-bb-test.control.edn) | portable |
+| clj-surgeon.kondo-output-test | :bb | :fast | [passed (5/0/0)](controls/clj-surgeon.kondo-output-test-jvm-test.control.edn) | [passed (5/0/0)](controls/clj-surgeon.kondo-output-test-bb-test.control.edn) | portable |
 | clj-surgeon.lane-manifest-test | :bb | :fast | [passed (27/0/0)](controls/clj-surgeon.lane-manifest-test-jvm-test.control.edn) | [passed (27/0/0)](controls/clj-surgeon.lane-manifest-test-bb-test.control.edn) | portable |
 | clj-surgeon.lens-query-test | :bb | :battery | [passed (21/0/0)](controls/clj-surgeon.lens-query-test-jvm-test.control.edn) | [passed (21/0/0)](controls/clj-surgeon.lens-query-test-bb-test.control.edn) | portable |
 | clj-surgeon.ls-tree-test | :bb | :fast | [passed (26/0/0)](controls/clj-surgeon.ls-tree-test-jvm-test.control.edn) | [passed (26/0/0)](controls/clj-surgeon.ls-tree-test-bb-test.control.edn) | portable |
@@ -138,7 +140,6 @@ A non-portable result refuses portability by namespace until repaired. No runtim
 | clj-surgeon.parser-admission-test | :bb | :battery | [passed (22/0/0)](controls/clj-surgeon.parser-admission-test-jvm-test.control.edn) | [passed (22/0/0)](controls/clj-surgeon.parser-admission-test-bb-test.control.edn) | portable |
 | clj-surgeon.partition-all-test | :bb | :battery | [passed (10/0/0)](controls/clj-surgeon.partition-all-test-jvm-test.control.edn) | [passed (10/0/0)](controls/clj-surgeon.partition-all-test-bb-test.control.edn) | portable |
 | clj-surgeon.platform-selector-test | :bb | :battery | [passed (6/0/0)](controls/clj-surgeon.platform-selector-test-jvm-test.control.edn) | [passed (6/0/0)](controls/clj-surgeon.platform-selector-test-bb-test.control.edn) | portable |
-| clj-surgeon.state-home-admission-test | :bb | :fast | 1/0/0 | 1/0/0 | portable |
 | clj-surgeon.probe-state-test | :jvm | :battery | [passed (6/0/0)](controls/clj-surgeon.probe-state-test-jvm-test.control.edn) | [test-failed (6/4/0)](controls/clj-surgeon.probe-state-test-bb-test.control.edn) | non-portable |
 | clj-surgeon.quoted-var-refs-test | :bb | :fast | [passed (5/0/0)](controls/clj-surgeon.quoted-var-refs-test-jvm-test.control.edn) | [passed (5/0/0)](controls/clj-surgeon.quoted-var-refs-test-bb-test.control.edn) | portable |
 | clj-surgeon.reader-eval-fence-test | :jvm | :battery | [passed (13/0/0)](controls/clj-surgeon.reader-eval-fence-test-jvm-test.control.edn) | [test-failed (13/8/0)](controls/clj-surgeon.reader-eval-fence-test-bb-test.control.edn) | non-portable |
@@ -159,11 +160,13 @@ A non-portable result refuses portability by namespace until repaired. No runtim
 | clj-surgeon.splice-envelope-test | :jvm | :fast | [passed (2/0/0)](controls/clj-surgeon.splice-envelope-test-jvm-test.control.edn) | [passed (2/0/0)](controls/clj-surgeon.splice-envelope-test-bb-test.control.edn) | portable |
 | clj-surgeon.split-proof-gate-boundary-test | :bb | :battery | [passed (3/0/0)](controls/clj-surgeon.split-proof-gate-boundary-test-jvm-test.control.edn) | [passed (3/0/0)](controls/clj-surgeon.split-proof-gate-boundary-test-bb-test.control.edn) | portable |
 | clj-surgeon.split-proof-gate-test | :bb | :fast | [passed (4/0/0)](controls/clj-surgeon.split-proof-gate-test-jvm-test.control.edn) | [passed (4/0/0)](controls/clj-surgeon.split-proof-gate-test-bb-test.control.edn) | portable |
+| clj-surgeon.state-home-admission-test | :bb | :fast | [passed (1/0/0)](controls/clj-surgeon.state-home-admission-test-jvm-test.control.edn) | [passed (1/0/0)](controls/clj-surgeon.state-home-admission-test-bb-test.control.edn) | portable |
 | clj-surgeon.structural-lens-test | :bb | :fast | [passed (18/0/0)](controls/clj-surgeon.structural-lens-test-jvm-test.control.edn) | [passed (18/0/0)](controls/clj-surgeon.structural-lens-test-bb-test.control.edn) | portable |
 | clj-surgeon.syntax-var-refs-test | :bb | :fast | [passed (6/0/0)](controls/clj-surgeon.syntax-var-refs-test-jvm-test.control.edn) | [passed (6/0/0)](controls/clj-surgeon.syntax-var-refs-test-bb-test.control.edn) | portable |
 | clj-surgeon.telemetry-events-test | :bb | :fast | [passed (17/0/0)](controls/clj-surgeon.telemetry-events-test-jvm-test.control.edn) | [passed (17/0/0)](controls/clj-surgeon.telemetry-events-test-bb-test.control.edn) | portable |
 | clj-surgeon.tmp-leak-support-test | :bb | :battery | [passed (13/0/0)](controls/clj-surgeon.tmp-leak-support-test-jvm-test.control.edn) | [passed (13/0/0)](controls/clj-surgeon.tmp-leak-support-test-bb-test.control.edn) | portable |
 | clj-surgeon.txn-journal-test | :jvm | :battery | not run | [load-failed](controls/clj-surgeon.txn-journal-test-bb-load.edn) | bb-load-incompatible: Unable to resolve classname: java.nio.file.SimpleFileVisitor |
+| clj-surgeon.usage-log-test | :bb | :battery | [passed (14/0/0)](controls/clj-surgeon.usage-log-test-jvm-test.control.edn) | [passed (14/0/0)](controls/clj-surgeon.usage-log-test-bb-test.control.edn) | portable |
 | clj-surgeon.workspace-onboarding-test | :bb | :fast | [passed (17/0/0)](controls/clj-surgeon.workspace-onboarding-test-jvm-test.control.edn) | [passed (17/0/0)](controls/clj-surgeon.workspace-onboarding-test-bb-test.control.edn) | portable |
 | clj-surgeon.worktree-lifecycle-cli-test | :bb | :fast | [passed (4/0/0)](controls/clj-surgeon.worktree-lifecycle-cli-test-jvm-test.control.edn) | [passed (4/0/0)](controls/clj-surgeon.worktree-lifecycle-cli-test-bb-test.control.edn) | portable |
 | clj-surgeon.worktree-lifecycle-io-test | :bb | :fast | [passed (13/0/0)](controls/clj-surgeon.worktree-lifecycle-io-test-jvm-test.control.edn) | [passed (13/0/0)](controls/clj-surgeon.worktree-lifecycle-io-test-bb-test.control.edn) | portable |
@@ -171,5 +174,6 @@ A non-portable result refuses portability by namespace until repaired. No runtim
 | clj-surgeon.worktree-lifecycle-recovery-test | :jvm | :dedicated | [passed (10/0/0)](controls/clj-surgeon.worktree-lifecycle-recovery-test-jvm-test.control.edn) | [test-failed (10/5/9)](controls/clj-surgeon.worktree-lifecycle-recovery-test-bb-test.control.edn) | non-portable |
 | clj-surgeon.worktree-lifecycle-test | :bb | :fast | [passed (21/0/0)](controls/clj-surgeon.worktree-lifecycle-test-jvm-test.control.edn) | [passed (21/0/0)](controls/clj-surgeon.worktree-lifecycle-test-bb-test.control.edn) | portable |
 | clj-surgeon.xray-test | :bb | :battery | [passed (27/0/0)](controls/clj-surgeon.xray-test-jvm-test.control.edn) | [passed (27/0/0)](controls/clj-surgeon.xray-test-bb-test.control.edn) | portable |
+| split-closure-probe-test | :bb | :fast | [load-failed](controls/split-closure-probe-test-jvm-test.control.edn) | [passed (8/0/0)](controls/split-closure-probe-test-bb-test.control.edn) | non-portable |
 
-Summary: {:bb-load-incompatible 50, :portable 100, :non-portable 13}
+Summary: {:bb-load-incompatible 50, :portable 103, :non-portable 14}

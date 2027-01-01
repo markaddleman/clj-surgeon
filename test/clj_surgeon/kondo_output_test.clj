@@ -1,4 +1,5 @@
 (ns clj-surgeon.kondo-output-test
+  {:lane :fast}
   (:require
    [clojure.test :refer [deftest is testing]]
    [clj-surgeon.binding-rename :as binding-rename]

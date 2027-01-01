@@ -92,7 +92,7 @@ CCLSP_HEALTH_ATTEMPTS ?= 20
 CCLSP_HEALTH_INTERVAL ?= 0.25
 WORKSPACE ?=
 
-.PHONY: repository-hygiene repository-hygiene-self-test test test-full test-fast test-integration test-battery test-battery-serial battery-fresh landing-gate test-bb suite-concurrency-battery analyzer-contract-test analyzer-contract-target-self-test runtests mcp-test mcp-operation-oracle mcp-smoke mcp-serve mcp-serve-benchmark mcp-reload mcp-dev-start mcp-dev-stop mcp-dev-status mcp-dev-reload mcp-dev-register mcp-heap-config-self-test clj-kondo-admission-path-self-test admit-analyzer-memory-self-test admit-transaction-recovery-battery cclsp-client-audit cclsp-client-audit-self-test cclsp-start cclsp-start-self-test cclsp-stop cclsp-status workspace-mcp-start workspace-mcp-stop workspace-mcp-status workspace-mcp-onboard workspace-mcp-install-codex install-mcp-codex-dev uninstall-mcp-codex-dev outline help install install-preflight install-cli install-clj-kondo-admission install-codex-skill install-claude-skill install-agent-routing check-agent-routing prepare-cli-package prepare-skill-package install-dev install-dev-cli install-dev-codex-skill install-dev-claude-skill sync-clj-surgeon-skill check-clj-surgeon-skill-mirrors nrepl study-agent-usage study-agent-events study-agent-timeline study-agent-read-chains study-agent-usage-self-test benchmark-clean-codex benchmark-edit-portfolio benchmark-edit-portfolio-self-test benchmark-anvil-compiled-edit-canary benchmark-anvil-public-cfp-cleanup benchmark-anvil-format-extraction benchmark-anvil-portfolio-pair benchmark-anvil-portfolio-pair-self-test benchmark-inspect-mcp benchmark-inspect-mcp-self-test benchmark-codex-skill benchmark-claude-skill benchmark-agent-skills benchmark-codex-skill-self-test benchmark-claude-skill-self-test benchmark-agent-skills-self-test clj-surgeon-skill-self-test performance-regression-sentinel-test worktree-lifecycle-test worktree-lifecycle-recovery-test worktree-audit handoff-worktree finish-worktree retain-benchmark-result verify-benchmark-retention benchmark-retention-self-test verify-benchmark-evidence census-battery memory-battery memory-battery-generate memory-battery-reference memory-battery-self-test memory-red memory-red-kernel anvil-arms-self-test txn-kernel-warning-check fanout-selftests tmp-leak-ratchet-self-test
+.PHONY: repository-hygiene repository-hygiene-self-test test test-full test-fast test-integration test-battery test-battery-serial battery-fresh landing-gate test-bb suite-concurrency-battery analyzer-contract-test analyzer-contract-target-self-test runtests mcp-test mcp-operation-oracle mcp-smoke mcp-serve mcp-serve-benchmark mcp-reload mcp-dev-start mcp-dev-stop mcp-dev-status mcp-dev-reload mcp-dev-register mcp-heap-config-self-test clj-kondo-admission-path-self-test admit-analyzer-memory-self-test admit-transaction-recovery-battery cclsp-client-audit cclsp-client-audit-self-test cclsp-start cclsp-start-self-test cclsp-stop cclsp-status workspace-mcp-start workspace-mcp-stop workspace-mcp-status workspace-mcp-onboard workspace-mcp-install-codex install-mcp-codex-dev uninstall-mcp-codex-dev outline help install install-preflight install-cli install-clj-kondo-admission install-codex-skill install-claude-skill install-agent-routing check-agent-routing prepare-cli-package prepare-skill-package install-dev install-dev-cli install-dev-codex-skill install-dev-claude-skill sync-clj-surgeon-skill check-clj-surgeon-skill-mirrors nrepl study-agent-usage study-agent-events study-agent-timeline study-agent-read-chains study-agent-usage-self-test benchmark-clean-codex benchmark-edit-portfolio benchmark-edit-portfolio-self-test benchmark-anvil-compiled-edit-canary benchmark-anvil-public-cfp-cleanup benchmark-anvil-format-extraction benchmark-anvil-portfolio-pair benchmark-anvil-portfolio-pair-self-test benchmark-inspect-mcp benchmark-inspect-mcp-self-test benchmark-codex-skill benchmark-claude-skill benchmark-agent-skills benchmark-codex-skill-self-test benchmark-claude-skill-self-test benchmark-agent-skills-self-test clj-surgeon-skill-self-test performance-regression-sentinel-test worktree-lifecycle-test worktree-lifecycle-recovery-test worktree-audit handoff-worktree finish-worktree retain-benchmark-result verify-benchmark-retention benchmark-retention-self-test verify-benchmark-evidence census-battery memory-battery memory-battery-generate memory-battery-reference memory-battery-self-test memory-red memory-red-kernel anvil-arms-self-test txn-kernel-warning-check fanout-selftests tmp-leak-ratchet-self-test test-product test-bench-harness benchmark-native-control-self-test
 
 help:
 	@echo "clj-surgeon — structural operations on Clojure namespaces"
@@ -234,6 +234,9 @@ install-clj-kondo-admission:
 install-agent-routing:
 	bb --classpath "$(CLJ_SURGEON_HOME)src" -m clj-surgeon.agent-routing install "$(AGENT_ROUTING_SOURCE)" "$(CODEX_GLOBAL_INSTRUCTIONS)" "$(CLAUDE_GLOBAL_INSTRUCTIONS)"
 
+.PHONY: surgeon-footprint-self-test
+surgeon-footprint-self-test:
+	bb $(CLJ_SURGEON_HOME)bin/surgeon-footprint --self-test
 check-agent-routing:
 	@# @spec ROUTING-PARITY-001
 	bb --classpath "$(CLJ_SURGEON_HOME)src" -m clj-surgeon.agent-routing check "$(AGENT_ROUTING_SOURCE)" $(if $(filter 1,$(PLATE_ONLY)),--plate-only,"$(CODEX_GLOBAL_INSTRUCTIONS)" "$(CLAUDE_GLOBAL_INSTRUCTIONS)")
@@ -1334,6 +1337,11 @@ memory-red-kernel:
 	@"$(WITH_LOCK)" "$(SUITE_LOCK)" \
 	  clojure $(MEMORY_JAVA_OPTS) -M:clj-surgeon/memory-test
 
+benchmark-native-control-self-test:
+	bb bench/native-control/schedule.clj --self-test
+	bb bench/native-control/summarize.clj --self-test
+	bb bench/native-control/run.clj --self-test
+
 analyzer-contract-test:
 	@# @spec MCP-OP-ANALYZER-008
 	clojure $(MCP_JAVA_OPTS) -M:clj-surgeon/analyzer-contract-test
@@ -1347,7 +1355,13 @@ test:
 	@# @spec MCP-OP-ADMIT-150 -- coordinator owns recovery before consumers.
 	$(MAKE) --no-print-directory landing-gate
 
-test-full:
+# CI runs the product's tests (mayor's ruling, 2026-11-22): the Clojure suites, the analyzer
+# contract, the MCP operation oracle and the stdio smoke. The benchmark-harness self-tests check the measuring
+# apparatus, not the tool; they live in test-bench-harness, run in CI as their own non-required job, and stay
+# visible until they are green on Linux (they need gtimeout and codex, which runners and Anvil lack).
+test-full: test-product test-bench-harness
+
+test-product:
 	$(MAKE) --no-print-directory check-clj-surgeon-skill-mirrors
 	$(MAKE) --no-print-directory repository-hygiene
 	$(MAKE) --no-print-directory test-bb
@@ -1364,8 +1378,11 @@ test-full:
 	$(MAKE) --no-print-directory test-battery
 	$(MAKE) --no-print-directory mcp-smoke
 	$(MAKE) --no-print-directory memory-battery-self-test
+
+test-bench-harness:
 	python3 skills/study-agent-usage/scripts/collect_agent_usage.py --self-test
 	bb bench/initialize_benchmark_workspace.clj --self-test
+	$(MAKE) --no-print-directory benchmark-native-control-self-test
 	bb bench/verify_edit_portfolio.clj --self-test
 	bb bench/verify_edit_portfolio.clj bench/fixtures/edit_portfolio
 	bb bench/summarize_clean_codex.clj --self-test

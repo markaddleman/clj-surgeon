@@ -729,7 +729,7 @@
                         (show-form/invocation-remedy
                           {:file (str file) :form "source->target"}))
               result @(proc/process ["zsh" "-c" command]
-                                    {:dir (str tmp-dir)
+                                    {:dir (str tmp-dir) :extra-env {"CLJ_SURGEON_USAGE_LOG" "off"}
                                      :err :string
                                      :out :string})
               receipt (edn/read-string (:out result))]
@@ -746,7 +746,7 @@
   [& args]
   @(proc/process
      (into ["bb" "-m" "clj-surgeon.core"] args)
-     {:dir project-root :err :string :out :string}))
+     {:dir project-root :err :string :out :string :extra-env {"CLJ_SURGEON_USAGE_LOG" "off"}}))
 
 (deftest cli-show-form-selectors-and-cat-contains-are-one-shot-edn-reads
   (let [tmp-dir (fs/create-temp-dir {:prefix "show form cli "})
@@ -806,7 +806,7 @@
         run-with-input
         (fn [args input]
           @(proc/process (into ["bb" "-m" "clj-surgeon.core"] args)
-                         (cond-> {:out :string :err :string}
+                         (cond-> {:out :string :err :string :extra-env {"CLJ_SURGEON_USAGE_LOG" "off"}}
                            input (assoc :in input))))]
     (try
       (spit first-file "(ns first)\n(defn first-a [] :a)\n")
@@ -1282,6 +1282,25 @@
         (is (= ["demo.alpha-one"] (:candidates result)))
         (is (str/includes? (:error result) "demo.alpha-one"))
         (is (not (contains? result :source)))))))
+
+(deftest cat-sym-reads-only-the-file-that-declares-the-namespace
+  (with-symbol-project
+    (fn [root]
+      (fs/create-dirs (fs/path root "src" "other" "demo"))
+      (spit (str (fs/path root "src" "other" "demo" "beta.clj"))
+            "(ns other.demo.beta)\n(defn route [_] :other)\n(defn only-here [] 1)\n")
+      (spit (str (fs/path root "src" "demo" "wrong.clj")) "(ns wrong.name)\n(defn f [] 1)\n")
+      (testing "a longer namespace with the same path ending is not a second match"
+        (is (= "(defn route [m]\n  (:route m))"
+               (:source (cat-op {:sym 'demo.beta/route :dir root})))))
+      (testing "and never answers for the shorter one"
+        (is (= :namespace-not-found
+               (:error-type (cat-op {:sym 'beta/route :dir root})))))
+      (testing "a file that declares another namespace is not read"
+        (let [result (cat-op {:sym 'demo.wrong/f :dir root})]
+          (is (= :namespace-not-found (:error-type result)))
+          (is (not (some #{"demo.wrong"} (:candidates result))))
+          (is (str/includes? (:error result) "src/demo/wrong.clj")))))))
 
 (deftest cat-sym-unknown-name-lists-the-forms-of-the-namespace
   (with-symbol-project

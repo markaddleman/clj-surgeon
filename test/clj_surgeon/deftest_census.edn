@@ -540,6 +540,7 @@
   clj-surgeon.edit-test/plan-only-edit-still-requires-a-plan-artifact
   clj-surgeon.edit-test/public-positional-arguments-remain-read-only-evidence
   clj-surgeon.edit-test/source-overrides-never-invent-spelling-for-computed-replacements
+  clj-surgeon.edit-test/write-refusal-helper-reports-a-real-refusal-or-says-why-not
   clj-surgeon.edn-config-integration-test/test-auto-detection-coexists-with-config
   clj-surgeon.edn-config-integration-test/test-cli-subprocess-with-edn-config
   clj-surgeon.edn-config-integration-test/test-cli-subprocess-without-config
@@ -599,6 +600,9 @@
   clj-surgeon.fast-lane-isolation-test/the-fast-lane-tmpdir-is-a-private-per-run-root
   clj-surgeon.file-ops-test/atomic-write-preserves-existing-file-permissions
   clj-surgeon.fix-declares-test/execute-reuses-the-frozen-owner-plan-after-the-first-analysis
+  clj-surgeon.fix-declares-test/forward-refs-still-refuse-a-failed-analysis
+  clj-surgeon.fix-declares-test/forward-refs-survive-kondo-findings-exit-codes
+  clj-surgeon.fix-declares-test/ls-returns-outline-when-kondo-reports-findings
   clj-surgeon.fix-declares-test/planning-authority-loss-leaves-source-unchanged
   clj-surgeon.fix-declares-test/test-execute-multiple
   clj-surgeon.fix-declares-test/test-execute-pullable
@@ -635,6 +639,20 @@
   clj-surgeon.forms-test/test-project-aliases-still-allows-tier-4-passthrough
   clj-surgeon.forms-test/test-spec-returns-kind-for-core-forms
   clj-surgeon.forms-test/test-spec-returns-project-spec-with-fields
+  clj-surgeon.forward-refs-test/admit-complete-analysis-test
+  clj-surgeon.forward-refs-test/analysis-from-result-accepts-clean-exit
+  clj-surgeon.forward-refs-test/analysis-from-result-accepts-errors
+  clj-surgeon.forward-refs-test/analysis-from-result-accepts-warnings
+  clj-surgeon.forward-refs-test/analysis-from-result-refuses-output-without-analysis
+  clj-surgeon.forward-refs-test/analysis-from-result-refuses-unfinished-run
+  clj-surgeon.forward-refs-test/analysis-from-result-refuses-unparseable-output
+  clj-surgeon.forward-refs-test/analysis-from-result-refuses-unverified-admission
+  clj-surgeon.forward-refs-test/anvil-lint-finding-forward-reference-regression-test
+  clj-surgeon.forward-refs-test/project-root-for-accepts-any-marker
+  clj-surgeon.forward-refs-test/project-root-for-finds-nearest-root
+  clj-surgeon.forward-refs-test/project-root-for-without-a-root
+  clj-surgeon.forward-refs-test/refusal-diagnostic-test
+  clj-surgeon.forward-refs-test/refuse-failed-analysis-test
   clj-surgeon.help-test/cat-help-documents-the-one-shot-read-contract
   clj-surgeon.help-test/cli-alias-dispatch-works
   clj-surgeon.help-test/cli-dash-h-flag-shows-help
@@ -831,6 +849,11 @@
   clj-surgeon.jvm-error-test/the-closure-reaches-the-namespace-that-actually-broke
   clj-surgeon.jvm-error-test/the-predicates-answer-a-real-overflow
   clj-surgeon.jvm-error-test/the-scanner-can-actually-see-the-defect
+  clj-surgeon.kondo-output-test/binding-analysis-cut-output-is-its-own-error
+  clj-surgeon.kondo-output-test/binding-analysis-limit-holds-a-large-analysis
+  clj-surgeon.kondo-output-test/binding-analysis-survives-kondo-findings-exit-codes
+  clj-surgeon.kondo-output-test/forward-refs-cut-output-is-its-own-error
+  clj-surgeon.kondo-output-test/forward-refs-limit-holds-a-large-analysis
   clj-surgeon.lane-manifest-test/a-false-redirection-to-an-existing-target-is-refused-by-name
   clj-surgeon.lane-manifest-test/a-namespace-in-the-tree-but-absent-from-the-census-is-named
   clj-surgeon.lane-manifest-test/an-exclusion-naming-an-unreadable-runner-fails-closed
@@ -887,17 +910,6 @@
   clj-surgeon.lens-query-test/sibling-spans-address-peer-shaped-and-flattened-syntax
   clj-surgeon.lens-query-test/span-reads-report-overlap-and-boundaries-while-plans-refuse-ambiguity
   clj-surgeon.lens-query-test/span-updater-plans-one-slice-and-preserves-all-internal-trivia
-  clj-surgeon.ls-tree-test/refs-compact-format-has-one-line-per-ref-and-a-total
-  clj-surgeon.ls-tree-test/refs-definition-is-found-in-the-analysis
-  clj-surgeon.ls-tree-test/refs-fixture-compact-output-and-context
-  clj-surgeon.ls-tree-test/refs-fixture-covers-every-kind-and-skips-the-shadowing-local
-  clj-surgeon.ls-tree-test/refs-fixture-file-and-form-name-the-same-var-as-sym
-  clj-surgeon.ls-tree-test/refs-fixture-include-tests-false-leaves-test-files-out
-  clj-surgeon.ls-tree-test/refs-is-a-registered-read-only-op
-  clj-surgeon.ls-tree-test/refs-ns-of-source-reads-the-first-ns-form
-  clj-surgeon.ls-tree-test/refs-parse-sym-splits-namespace-and-name
-  clj-surgeon.ls-tree-test/refs-refusals-are-typed
-  clj-surgeon.ls-tree-test/refs-usages-become-one-ref-for-each-position
   clj-surgeon.ls-tree-test/test-extract-ns-requires-basic
   clj-surgeon.ls-tree-test/test-extract-ns-requires-cljc-reader-conditional
   clj-surgeon.ls-tree-test/test-extract-ns-requires-cljc-splicing
@@ -919,6 +931,7 @@
   clj-surgeon.ls-tree-test/test-integration-no-deps-edn-fallback
   clj-surgeon.ls-tree-test/test-integration-no-deps-edn-grep-fallback
   clj-surgeon.ls-tree-test/test-integration-parse-error-non-fatal
+  clj-surgeon.ls-tree-test/test-integration-several-build-files-in-one-root
   clj-surgeon.ls-tree-test/test-integration-single-project
   clj-surgeon.ls-tree-test/test-source-paths-bb-edn
   clj-surgeon.ls-tree-test/test-source-paths-deps-edn
@@ -2414,6 +2427,7 @@
   clj-surgeon.show-form-test/agent-facing-surfaces-do-not-drift
   clj-surgeon.show-form-test/cat-sym-keeps-the-guards
   clj-surgeon.show-form-test/cat-sym-reads-one-qualified-symbol-without-a-file
+  clj-surgeon.show-form-test/cat-sym-reads-only-the-file-that-declares-the-namespace
   clj-surgeon.show-form-test/cat-sym-unknown-name-lists-the-forms-of-the-namespace
   clj-surgeon.show-form-test/cat-sym-unknown-namespace-names-close-namespaces
   clj-surgeon.show-form-test/cat-syms-read-several-symbols-in-one-and-two-files
@@ -2606,6 +2620,20 @@
   clj-surgeon.txn-journal-test/two-breakers-sharing-a-txid-cannot-destroy-each-others-evidence
   clj-surgeon.txn-journal-test/undo-refuses-a-target-another-writer-changed-after-the-commit
   clj-surgeon.txn-journal-test/undo-waits-for-the-publish-lock-another-process-holds
+  clj-surgeon.usage-log-test/append-boundary
+  clj-surgeon.usage-log-test/cli-entry-logs-once
+  clj-surgeon.usage-log-test/environment
+  clj-surgeon.usage-log-test/in-process-run-does-not-log
+  clj-surgeon.usage-log-test/literal-lines
+  clj-surgeon.usage-log-test/logging-failure-preserves-result
+  clj-surgeon.usage-log-test/outcomes
+  clj-surgeon.usage-log-test/record-call-preserves-results
+  clj-surgeon.usage-log-test/repository-boundary
+  clj-surgeon.usage-log-test/weekly-cli
+  clj-surgeon.usage-log-test/weekly-empty
+  clj-surgeon.usage-log-test/weekly-handler-arguments
+  clj-surgeon.usage-log-test/weekly-literals
+  clj-surgeon.usage-log-test/weekly-malformed
   clj-surgeon.workspace-onboarding-test/cclsp-config-installation-prunes-a-missing-managed-worktree
   clj-surgeon.workspace-onboarding-test/cclsp-config-installation-uses-the-canonical-workspace
   clj-surgeon.workspace-onboarding-test/cclsp-config-is-rooted-and-json-shaped
@@ -2689,4 +2717,11 @@
   clj-surgeon.xray-test/xray-one-is-threadable-and-receives-one-value-directly
   clj-surgeon.xray-test/xray-one-refuses-zero-and-many-before-calling-the-analyzer
   clj-surgeon.xray-test/xray-preserves-exact-query-evidence-beside-the-computed-value
-  clj-surgeon.xray-test/xray-refuses-to-compute-from-truncated-evidence}
+  clj-surgeon.xray-test/xray-refuses-to-compute-from-truncated-evidence
+  split-closure-probe-test/def-family-only
+  split-closure-probe-test/dependency-boundaries
+  split-closure-probe-test/frozen-cell-c-boundary
+  split-closure-probe-test/literal-partition
+  split-closure-probe-test/pr88-referred-defaults-and-renames
+  split-closure-probe-test/pr88-renamed-and-original-spellings
+  split-closure-probe-test/static-occurrences}

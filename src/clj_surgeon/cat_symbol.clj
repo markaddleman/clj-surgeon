@@ -3,14 +3,15 @@
 
    The namespace is mapped to a file by the Clojure path rule
    (`my.ns-x` -> `my/ns_x.clj`, `.cljc` or `.cljs`) over the files that
-   project discovery found. No file is parsed to find a namespace. The read
+   project discovery found, and the `ns` form of the file must name it. The read
    itself is `show-form/show-file` or `show-form/show-files`, so the output and
    the guards are the ones of `:cat :file F :form NAME`."
   (:require
    [clj-surgeon.forms :as forms]
    [clj-surgeon.outline :as outline]
    [clj-surgeon.show-form :as show-form]
-   [clojure.string :as str]))
+   [clojure.string :as str]
+   [rewrite-clj.zip :as z]))
 
 (def ^:private max-candidates 8)
 
@@ -87,18 +88,37 @@
          (take max-candidates)
          vec)))
 
+(defn- declared-ns
+  "The name in the first top-level `ns` form of a source string, or nil."
+  [source]
+  (some-> (->> (z/of-string source)
+               (iterate z/right)
+               (take-while some?)
+               (filter #(and (z/list? %) (= 'ns (some-> % z/down z/sexpr))))
+               first)
+          z/down z/right z/sexpr str))
+
+(defn- declares-ns?
+  [ns-name file]
+  (= ns-name (try (declared-ns (slurp file)) (catch Exception _e nil))))
+
 (defn- locate-namespace
-  "Pure: {:file F} or an error map for `ns-name` over `files`."
+  "{:file F} or an error map for `ns-name` over `files`. A path that ends like
+   the namespace is not enough: `solo/util/str.clj` also ends like `util.str`."
   [ns-name files]
   (let [suffix (ns->suffix ns-name)
-        hits (->> files (filter #(file-suffix-match? suffix %)) distinct sort vec)]
+        by-path (->> files (filter #(file-suffix-match? suffix %)) distinct sort vec)
+        hits (filterv #(declares-ns? ns-name %) by-path)]
     (case (count hits)
       1 {:file (first hits)}
-      0 (let [near (close-namespaces ns-name files)]
+      0 (let [near (vec (remove #{ns-name} (close-namespaces ns-name files)))]
           (cond-> {:error (str "Namespace not found under :dir: " ns-name
                                (if (seq near)
                                  (str ". Close names: " (str/join ", " near))
-                                 ""))
+                                 "")
+                               (when (seq by-path)
+                                 (str ". The path fits, but no readable ns form names it: "
+                                      (str/join ", " by-path))))
                    :error-type :namespace-not-found
                    :namespace ns-name}
             (seq near) (assoc :candidates near)))

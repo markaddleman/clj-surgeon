@@ -1,6 +1,7 @@
 (ns clj-surgeon.rename-alias-performance-test
   {:lane :battery}
   (:require
+   [clj-surgeon.ns-isolation :as iso]
    [clj-surgeon.rename-alias-plan :as p]
    [clj-surgeon.rename-alias-test :as r]
    [clojure.test :refer [deftest is]]))
@@ -16,4 +17,4 @@
         seconds (/ (- (System/nanoTime) start) 1e9)]
     (println "4000-line planner seconds:" seconds)
     (is (:ok result) (pr-str (dissoc result :candidates :detail)))
-    (is (< seconds 5.0) (str "4000-line planner took " seconds " seconds"))))
+    (is (< (* 1000 seconds) (iso/scaled-ms 5000)) (str "4000-line planner took " seconds " seconds"))))

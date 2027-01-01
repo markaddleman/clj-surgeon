@@ -480,6 +480,40 @@ required their leaf dependencies. It skipped two moves with non-leaf dependency
 chains. The [first-use observation](docs/observations/2026-03-28-first-real-use.md)
 records the failure pattern that led to `:fix-declares`.
 
+## Machine footprint
+
+`bb bin/surgeon-footprint` prints a read-only machine census; verify with
+`make surgeon-footprint-self-test`.
+The census covers `~/.codex/config.toml`, `~/.claude.json`, `~/.claude/settings.json`, `~/.claude/mcp.json`,
+`./.mcp.json`, `./.codex/config.toml` and the current user's crontab.
+Piece 3 also reads `.claude.json` and `settings.json` from `$CLAUDE_CONFIG_DIR` when set,
+every immediate `~/.claude-*/` directory (glob, directories only, without following directory symlinks),
+and repeatable `--config-dir <dir>` options, for example:
+`bb bin/surgeon-footprint --config-dir /profiles/kanban --config-dir /profiles/builder`.
+Registrations include `disabled=<value>` when configured, including `disabled=null` for JSON null.
+Paths expand a leading `~/`, resolve to real paths when present and absolute normalized paths otherwise.
+All default and extra candidate files are deduplicated together before reading; each file is read once,
+including when `--config-dir` or `CLAUDE_CONFIG_DIR` selects HOME. `~/.claude` remains the default directory.
+Each extra file is labelled with its full path; missing files print `absent`, including misspelt explicit profiles.
+`profiles: <n> extra (<names>)` lists sorted directory paths, including empty profiles.
+Failed HOME discovery prints `profiles: unavailable: <reason>`; environment/explicit profiles and host sections continue.
+Listener order is `ss -ltnp`, `ss -ltn`, `lsof +c 0 -nP -iTCP -sTCP:LISTEN`, then netstat:
+`netstat -an -p tcp` on Darwin, `netstat -ltn` elsewhere. lsof owners include command and PID.
+Valid lsof output survives stderr warnings at exit 0 or 1; empty exit 1 with stderr falls through.
+`listeners-source: ss|lsof|netstat|none` identifies the check. `listen: none` means checked, nothing found;
+if no tool succeeds, output is `listen: unavailable: no ss, lsof or netstat`.
+Also included: loaded/installed user launch units, listeners, server/mention processes and routing-block hashes.
+System units and other users' crontabs are out of scope; unavailable commands/listings report their reasons.
+Routing reads share the regular-file/64 KiB guard; hostname comes from Java with an `unknown-host` fallback.
+Cron discovery reads only regular files (including symlinks to regular files), capped at the first 64 KiB.
+Unreadable scripts are marked; content beyond that cap and shell-expanded paths are outside this census.
+Inline TOML tables produce `unsupported: inline table at line N` entries; triple-quoted strings produce
+a per-file unsupported error. These conservative diagnostics may also flag unrelated TOML content.
+MCP args, URLs and matching cron lines can contain secrets, including inline environment assignments.
+Extra profiles widen the files whose MCP command, args and URL values are printed verbatim.
+Output is not redacted; review it before pasting. A failed `crontab -l`, including no installed crontab,
+currently prints `unreadable` with the command error. On macOS the lsof path is verified by literal fixtures only; a live run on a macOS host is still outstanding (the plan records the laptop result once the mayor reruns the census there).
+
 ## Install
 
 ```bash
@@ -1761,26 +1795,6 @@ same question.
 
 See [docs/ls-tree.md](docs/ls-tree.md) for full documentation.
 
-#### `:refs` — Cross-file references of one var
-
-```bash
-clj-surgeon :op :refs :sym my.ns/my-fn
-clj-surgeon :op :refs :file src/my/ns.clj :form my-fn :dir . :include-tests false
-```
-
-Each line is `<file>:<line> <ns>/<top-level form> <kind>`. The kind is `call`,
-`alias-call` (a call through an `:as` alias), `value` (the var passed or
-referenced without a call) or `refer` (the name in an ns `:refer`). A total line
-ends the output. `:context true` adds the source line. `:format :edn` returns a
-vector of `{:file :line :col :ns :form :kind}`.
-
-The operation runs the `clj-kondo` analysis, so aliases, `:refer`, `:rename`
-and local bindings that shadow the var are resolved for each file. It covers
-`.clj`, `.cljs` and `.cljc`. It reads the source paths of `deps.edn`, `bb.edn`
-or `project.clj` like `:ls-tree`, and adds the `test` and `tests` directories
-unless `:include-tests false`. Only files that contain the var name go to
-kondo. It needs `clj-kondo` on the `PATH`.
-
 #### `:ls-deps` — Transitive dependency tree
 
 ```bash
@@ -2348,6 +2362,21 @@ a regression test:
 
 See [docs/observations/](docs/observations/) for the complete build-use-fix
 records.
+
+## Usage log
+
+Each CLI operation dispatch appends one JSON line to `$XDG_STATE_HOME/clj-surgeon/usage.jsonl`, else
+`$HOME/.local/state/clj-surgeon/usage.jsonl`: the time,
+the op, the outcome (`ok`, `refused`, `error`), the refusal or error code, the duration in ms, the repository's
+basename and the agent kind (`CLJ_SURGEON_AGENT`, else `codex` or `claude` from their environment). It never records
+arguments, paths or file text; an unresolved op is logged as `unknown`. The log stays on this machine; nothing sends
+it anywhere. `CLJ_SURGEON_USAGE_LOG=<path>` moves it and `CLJ_SURGEON_USAGE_LOG=off` disables it. The weekly count
+that reads it is the next slice. Only the CLI entry logs; in-process calls, help, version, `up`, `recover`, and
+`report-failure` do not; one refusal path, `ls-tree` exiting inside the op, is not counted. Benchmark arms set it off
+and are not counted either. The test suite never writes the real log: in-process calls never log, and every test
+that spawns the CLI passes `CLJ_SURGEON_USAGE_LOG=off` in its own spawn (24 spawns in 12 test files, landed first as
+their own change); `test/usage_log_isolation_gate.sh` runs the suite under a seeded custom path and refuses on any change,
+(usage-log boundary tests select temporary files).
 
 ## Testing
 

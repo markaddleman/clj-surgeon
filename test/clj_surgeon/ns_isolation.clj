@@ -68,6 +68,28 @@
    :integration 240000
    :battery 1800000})
 
+(defn time-scale
+  "@spec TEST-ISO-007 -- the factor for every time budget under the process
+   environment `env`. A GitHub machine gets 3/2: the same tests took 38 to
+   66 s in the fast lane there on six machines, with no failed test."
+  [env]
+  (if (= "true" (get env "GITHUB_ACTIONS")) 3/2 1))
+
+(def ^:dynamic *time-scale*
+  "@spec TEST-ISO-007 -- the factor of this process. A test that pins a budget
+   binds it to 1."
+  (time-scale (System/getenv)))
+
+(defn scaled-ms
+  "@spec TEST-ISO-007 -- the budget `ms` on this machine."
+  [ms]
+  (long (* ms *time-scale*)))
+
+(defn lane-budget
+  "@spec TEST-ISO-007 -- the ceiling of `lane` on this machine."
+  [lane]
+  (some-> (get lane-budget-ms lane) scaled-ms))
+
 (def lane-default-budget-ms
   "@spec TEST-ISO-007 -- the per-namespace default, BY LANE. A lane is a cost
    class, so one default across all three is either useless for the fast lane
@@ -669,7 +691,7 @@
   "@spec TEST-ISO-007"
   [ns-sym before after overrides default-ms]
   (let [ms (quot (- (:instant-ns after) (:instant-ns before)) 1000000)
-        budget (get overrides ns-sym default-ms)]
+        budget (scaled-ms (get overrides ns-sym default-ms))]
     (if (> ms budget)
       [(violation "TEST-ISO-007" ns-sym "time budget"
                   (format "ran for %d ms, over its %d ms budget; declare an override in clj-surgeon.ns-isolation/namespace-budget-overrides WITH the reason, or move it to a slower lane"
@@ -730,7 +752,7 @@
 (defn lane-budget-violation
   "@spec TEST-ISO-007 -- the lane total, which is the number the fleet pays."
   [lane total-ms]
-  (when-let [budget (get lane-budget-ms lane)]
+  (when-let [budget (lane-budget lane)]
     (when (> total-ms budget)
       (violation "TEST-ISO-007" lane "lane time budget"
                  (format "the %s lane took %d ms, over its %d ms budget"

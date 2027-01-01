@@ -203,6 +203,14 @@ competitor) · **BUILDING** (in flight, branch named) · **OPEN** (filed, not st
 | 2026-09-02 | relation_census: a structural match on the write alone calls 4 of the fixture's 7 sites `:raw`, the first of them the real `task.chase-recorded` write whose `not-any?` guard sits three lines above it; guard-dominance classification returns 1 `:raw`, and the real curtaincall-cfp-lens folds (117 arms, 11 sites) census to 0 `:raw`, 9 `:door`, 1 `:set`, 1 `:unknown` | this branch's fails-first receipt |
 | 2026-09-02 | claypoole `upmap` plan phase on 48 arm-files (432 arms, 336 sites), 4 cores at load 3.2: pool 1 median 319 ms, pool 2 242 ms, pool 4 197 ms, pool 8 198 ms; receipt byte-identical across pool sizes. One file: no measurable win, as expected | this branch's bench |
 
+Cell C probe (2026-11-28): 62 sites; the inferred 25-site gap needs missing callers and counting rules reconciled. RESOLVED the same day: with the test callers frozen (the cold-replay fixture completion) the probe reproduces 87 sites across five callers; see the next Cell C row.
+Fourth read: defaults follow sequential bindings, including :as and nested patterns; sites and edges share a scanner.
+Explicit/:all refers, renames, aliases, discards, distinct owners and classpath-anchored tests remain covered.
+Only .clj with let/loop/fn/defn scopes is supported; other binding constructs may over-count references.
+Verification: `bb bin/split-closure-probe --self-test`; [plan](plans/2026-11-28-split-closure-probe.md).
+
+Cell C cold replay, 2026-11-28: the frozen request replays cold on donor 7b312f85 to a committed, verified split reproducing every comparable recorded fact (87 sites / 5 callers, 20 destinations, committed, verified), receipt and runner output checked in as `replay-receipt-2026-11-28-anvil-7b312f85.edn`; unlisted files under source/ are refused before copying; the scratch is inventoried by the runner itself. Receipt: the fixture README, "Real donor replay".
+
 ## Live experiment backlog (prediction and cost on every item)
 
 | id | experiment | prediction | cost | depends on |

@@ -27,13 +27,14 @@
    [clj-surgeon.outline :as outline]
    [clj-surgeon.parse-admission :as admission]
    [clj-surgeon.receipt-artifacts :as artifacts]
-   [clj-surgeon.refs :as refs]
    [clj-surgeon.relation-census :as relation-census]
    [clj-surgeon.rename :as rename]
    [clj-surgeon.cat-symbol :as cat-symbol]
    [clj-surgeon.show-form :as show-form]
    [clj-surgeon.structural-lens :as structural-lens]
+   [clj-surgeon.usage-log :as usage-log]
    [clojure.edn :as edn]
+   [clojure.java.io :as io]
    [clojure.pprint :as pp]
    [clojure.string :as str]))
 
@@ -274,16 +275,27 @@
           []))
       (catch Exception _e []))))
 
+(defn- declared-paths
+  "The entries of a `:paths` or `:source-paths` value, [\"src\"] when it is not a
+   list. A keyword entry of deps.edn stands for the paths of that alias."
+  [paths aliases]
+  (if (sequential? paths)
+    (->> paths
+         (mapcat #(let [alias-paths (get aliases %)]
+                    (if (sequential? alias-paths) alias-paths [%])))
+         vec)
+    ["src"]))
+
 (defn source-paths-from-config
   "Pure: given a build filename and its parsed content, return source paths.
    Defaults to [\"src\"] when paths not specified."
   [filename content]
   (case filename
-    "deps.edn"    (or (:paths content) ["src"])
-    "bb.edn"      (or (:paths content) ["src"])
+    "deps.edn"    (declared-paths (:paths content) (:aliases content))
+    "bb.edn"      (declared-paths (:paths content) nil)
     "project.clj" (let [kvs (drop 3 content)
                         m (apply hash-map kvs)]
-                    (or (:source-paths m) ["src"]))
+                    (declared-paths (:source-paths m) nil))
     ["src"]))
 
 ;; @spec MCP-OP-SHELL-ARGV-005
@@ -526,19 +538,19 @@
   [dir]
   (let [dir (fs/path dir)
         build-files (find-build-files dir)
-        ;; Group by project root, keep first build file per root
+        ;; Group by project root; a root can hold deps.edn, bb.edn and project.clj together
         by-root (group-by #(str (fs/parent %)) build-files)]
     (if (seq by-root)
       (->> by-root
            (map (fn [[root files]]
-                  (let [build-file (first files)
-                        ;; @spec MCP-OP-SHELL-ARGV-006
-                        fenced (fenced-source-paths root (extract-source-paths build-file))
-                        src-paths (:paths fenced)
+                  (let [;; @spec MCP-OP-SHELL-ARGV-006
+                        fenced (fenced-source-paths root (distinct (mapcat extract-source-paths files)))
+                        src-paths (distinct (map #(str (fs/normalize %)) (:paths fenced)))
                         root-path (fs/path root)
                         clj-files (->> src-paths
                                        (mapcat #(find-clj-files (fs/path root %)))
                                        (map str)
+                                       distinct
                                        sort
                                        vec)]
                     {:name (str (fs/file-name root-path))
@@ -2074,76 +2086,6 @@
         (let [files (vec (mapcat :files (discover-projects root)))]
           (cat-symbol/show opts files))))))
 
-(defn- truthy-flag?
-  "A boolean option as the CLI gives it: a boolean, or the string \"true\"."
-  [v default]
-  (cond (nil? v) default
-        (string? v) (not= "false" v)
-        :else (boolean v)))
-
-(defn- refs-target
-  "Resolve the `:sym` or `:file` plus `:form` of `:refs` to `{:ns :name}`,
-   or a typed refusal map."
-  [{:keys [sym file form]}]
-  (cond
-    sym (or (refs/parse-sym sym)
-            {:error (str ":refs :sym must be a qualified symbol like my.ns/my-fn: " (pr-str sym))
-             :error-type :refs-sym-not-qualified
-             :next-action "pass_a_qualified_symbol_or_file_and_form"})
-    (and file form)
-    (if-not (fs/regular-file? (str file))
-      {:error (str ":refs :file must be an existing file: " (pr-str (str file)))
-       :error-type :refs-file-missing
-       :next-action "pass_an_existing_file"}
-      (if-let [ns-name (refs/ns-of-source (slurp (str file)))]
-        {:ns ns-name :name (str form)}
-        {:error (str "No ns form found in " file)
-         :error-type :refs-file-has-no-ns
-         :next-action "pass_a_qualified_symbol"}))
-    :else {:error ":refs needs :sym, or :file plus :form"
-           :error-type :refs-target-missing
-           :next-action "pass_a_qualified_symbol_or_file_and_form"}))
-
-(defn- refs-test-path?
-  "True when the file lies under a `test` or `tests` directory of its project."
-  [root file]
-  (contains? #{"test" "tests"}
-             (first (str/split (str (fs/relativize root file)) #"/"))))
-
-(defn- refs-source-files
-  "Absolute .clj/.cljs/.cljc paths to search: the source paths of every build
-   file under `dir`, plus the `test` and `tests` directories next to each build
-   file when `include-tests` is true. With `include-tests` false, any file in a
-   `test` or `tests` directory of its project is dropped."
-  [dir include-tests]
-  (->> (discover-projects dir)
-       (mapcat (fn [{:keys [root files]}]
-                 (let [extra (when include-tests
-                               (mapcat #(find-clj-files (fs/path root %)) ["test" "tests"]))
-                       all (concat files extra)]
-                   (cond->> all
-                     (not include-tests) (remove #(refs-test-path? root %))))))
-       (map #(str (fs/absolutize %)))
-       distinct
-       sort
-       vec))
-
-(defn run-refs
-  "Cross-file references of one var, resolved by the clj-kondo analysis.
-   See the registry entry for the arguments."
-  [{:keys [dir include-tests context] output-format :format :as opts}]
-  (let [dir (try (str (fs/absolutize (or dir "."))) (catch Exception _e (str dir)))
-        target (refs-target opts)]
-    (cond
-      (:error target) target
-      (ls-tree-root-refusal dir) (ls-tree-root-refusal dir)
-      :else
-      (refs/find-refs {:dir dir
-                       :format (if (= :edn output-format) :edn :compact)
-                       :context (truthy-flag? context false)}
-                      target
-                      (refs-source-files dir (truthy-flag? include-tests true))))))
-
 ;; ============================================================
 ;; Ops registry — single source of truth for dispatch + help
 ;; ============================================================
@@ -2170,6 +2112,32 @@
   ;; non-keyword lookup throws ClassCastException (the ed6ad99 bug class). Ordering
   ;; for display is done at render time (format-global-help sort-by, error-msg sort).
   (hash-map
+    :usage-week {:handler
+                  (fn [{:keys [week since until log]}]
+                    (let [window (try
+                                   (when (and week (or since until))
+                                     (throw (ex-info "Use :week or :since/:until" {})))
+                                   (let [start (java.time.LocalDate/parse (or week since))
+                                         end (if week (.plusDays start 7) (java.time.LocalDate/parse until))]
+                                     (when (or (and week (not= java.time.DayOfWeek/MONDAY (.getDayOfWeek start)))
+                                               (not (.isBefore start end)))
+                                       (throw (ex-info "Expected a Monday week or increasing date range" {})))
+                                     [(str start "T00:00:00Z") (str end "T00:00:00Z")])
+                                   (catch Exception _ nil))]
+                      (if-not window
+                        {:error "Use :week with a Monday, or :since/:until with increasing ISO dates"
+                         :error-type :invalid-arguments}
+                        (let [path (or log (usage-log/log-path (into {} (System/getenv))))
+                              report #(usage-log/render-week (apply usage-log/count-week % window))]
+                          (if (and path (not= path "off") (fs/exists? path))
+                            (with-open [reader (io/reader path)] (report (line-seq reader)))
+                            (report []))))))
+                  :desc "Count usage log lines in a UTC week or date range"
+                  :args {:week {:desc "Monday, ISO date (exclusive of :since/:until)"}
+                         :since {:desc "Inclusive ISO date"} :until {:desc "Exclusive ISO date"}
+                         :log {:desc "Log path (default: writer environment path)"}}
+                  :examples ["clj-surgeon :op :usage-week :week 2026-11-16"]
+                  :category :read}
     :cljc-add-require {:handler   run-cljc-add-require
                        :desc      "Add a platform-aware require to a CLJC file"
                        :args      {:file     {:required true :desc "Input CLJC file"}
@@ -2607,27 +2575,6 @@
                                    "clj-surgeon :op :ls-tree :dir ~/src.local/ :grep \"postgres|jdbc\""]
                        :category  :read}
 
-    :refs             {:handler   run-refs
-                       :desc      "Cross-file references of one var (call, value, refer, alias-call)"
-                       :args      {:sym           {:desc "Qualified symbol my.ns/my-fn (or use :file plus :form)"}
-                                   :file          {:desc "Source file that defines the var (with :form)"}
-                                   :form          {:desc "Unqualified name of the var defined in :file"}
-                                   :dir           {:desc "Root to search (default \".\"); source paths come from deps.edn, bb.edn or project.clj"}
-                                   :include-tests {:desc "false to skip files under test/ or tests/ (default true)"}
-                                   :format        {:desc ":edn for a vector of {:file :line :col :ns :form :kind} (default: compact)"}
-                                   :context       {:desc "true to add the trimmed source line under each reference"}}
-                       :workflow  ["Compact output is one line per reference: <file>:<line> <ns>/<top-level form> <kind>, then a total line."
-                                   "Kinds: call (qualified or own-namespace call), alias-call (call through an :as alias), value (passed or referenced without a call, e.g. #'ns/f or (map f xs)), refer (the name inside an ns :refer)."
-                                   "The analysis is clj-kondo's, so aliases, :refer, :rename and a local binding that shadows the var are resolved per file. A shadowed use is not a reference."
-                                   "Covers .clj, .cljs and .cljc; a .cljc position is reported once. Only files that contain the var name are analysed, which keeps a 700-namespace tree to a few seconds."
-                                   "Test code is searched too: a test/ or tests/ directory next to each build file is added to the source paths. Use :include-tests false to leave it out."
-                                   "A symbol in a quote, a string or a macro that builds the name is not a var usage and is not listed. Needs clj-kondo on the PATH."]
-                       :examples  ["clj-surgeon :op :refs :sym my.ns/my-fn"
-                                   "clj-surgeon :op :refs :file src/my/ns.clj :form my-fn :dir ."
-                                   "clj-surgeon :op :refs :sym my.ns/my-fn :include-tests false :context true"
-                                   "clj-surgeon :op :refs :sym my.ns/my-fn :format :edn"]
-                       :category  :read}
-
     :mv               {:handler run-mv
                        :aliases [:mv-with-deps]
                        :desc "Reorder a form with dependency guards; writes unless :dry-run true; :mv-with-deps presets :with-deps true"
@@ -2798,6 +2745,7 @@
     (.append sb "    clj-surgeon :op :change! :spec-file - <<'EDN'\n")
     (.append sb "      {:changes [{:id :example :in [\"src/app.clj\"] :forms [run] :find :old :do [:replace :new]}]}\n")
     (.append sb "      EDN\n\n")
+    (.append sb "  Usage log:\n      CLI operations record time, op, outcome, code, duration, repository basename and agent kind;\n      never arguments, paths or file text. Default: $XDG_STATE_HOME/clj-surgeon/usage.jsonl,\n      else ~/.local/state/clj-surgeon/usage.jsonl. CLJ_SURGEON_USAGE_LOG=<path> changes it; =off disables it.\n\n")
     (.append sb "  Quick start:\n")
     (.append sb "    clj-surgeon :op :ls :file src/my/ns.clj\n")
     (.append sb "    clj-surgeon :op :cat :file src/my/ns.clj :contains 'distinctive text'\n")
@@ -3410,7 +3358,7 @@
                    {:receipt-file receipt-file}))))
 
             :else
-            (let [opts (parse-args args)]
+            (let [{:keys [op] :as opts} (parse-args args)]
               (cond
                 (contains? #{:help "help"} (:op opts))
                 (println (format-global-help ops-registry))
@@ -3430,7 +3378,9 @@
                       {:error (str "Unknown op: " (:op opts))
                        :error-type :unknown-operation})))
 
-                :else (run opts))))]
+                :else (usage-log/record-call
+                        (try (or (resolve-op op) "unknown") (catch Throwable _ "unknown"))
+                        #(run opts)))))]
       (when (and (map? result) (or (:error result) (= :probe-failed (:state result))))
         ;; @spec INSERT-FORMS-018
         ;; INTENT: INSERT-FORMS-018

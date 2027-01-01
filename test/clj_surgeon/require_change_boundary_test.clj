@@ -153,7 +153,7 @@
       (let [request-file (io/file root "request.edn")
             launch (fn [& extra]
                      (let [r (proof/run-proof! (System/getProperty "user.dir") "cli-boundary"
-                               {:commands [(into ["env" (str "TMPDIR=" root) "bb" "-m" "clj-surgeon.core" ":op" ":require-change!"
+                               {:commands [(into ["env" "CLJ_SURGEON_USAGE_LOG=off" (str "TMPDIR=" root) "bb" "-m" "clj-surgeon.core" ":op" ":require-change!"
                                                   ":request-file" (str request-file)] extra)]})
                            process (first (:process_evidence r))]
                        [(:exit process) (edn/read-string (:output process))]))]

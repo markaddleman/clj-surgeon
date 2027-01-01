@@ -105,13 +105,17 @@
 ;; @spec MCP-OP-CENSUS-010
 ;; @spec MCP-OP-CENSUS-011
 (deftest pool-size-one-and-pool-size-n-agree-byte-for-byte
-  (let [strip #(-> % (dissoc :elapsed_ms :phases_elapsed_ms :pool_size))
+  (let [strip #(dissoc % :elapsed_ms :phases_elapsed_ms :pool_size :pool_size_requested)
+        ;; The pool is never larger than the machine has processors.
+        granted (min 8 (.availableProcessors (Runtime/getRuntime)))
         all [fixture second-fixture helpers]
         serial (run {:files all :pool_size 1})
         parallel (run {:files all :pool_size 8})
         reversed (run {:files (vec (reverse all)) :pool_size 8})]
     (is (= 1 (:pool_size serial)))
-    (is (= 8 (:pool_size parallel)))
+    (is (= granted (:pool_size parallel)))
+    (is (= (when (< granted 8) 8) (:pool_size_requested parallel))
+        "a pool that was cut to the machine says what was asked for")
     (is (= (json/generate-string (strip serial))
            (json/generate-string (strip parallel)))
         "parallelism changes elapsed time, never the answer")

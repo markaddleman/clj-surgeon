@@ -11,19 +11,14 @@ is cut.
 
 ## [Unreleased]
 
+- Removed the operation `:refs`. In a measurement with 8 tasks it saved nothing against `rg` and clojure-lsp
+  (`bench/read-and-refs` on the branch `claude/measure-read-and-refs`). Use `clojure-lsp references`.
 - `:cat` now takes `:sym my.ns/my-fn` or `:syms '[a.b/c d.e/f]'` with no `:file`.
   The op finds the file of each namespace under `:dir` (default `.`) with the
   source paths of `deps.edn` and `bb.edn`, as `:ls-tree` does. It prints the same
   exact forms as `:cat :file F :form NAME`. Symbols in one file are one read.
   Symbols in several files are one all-or-nothing read. An unknown namespace
   lists close namespace names. An unknown name lists the forms of the namespace.
-- New read-only operation `:refs`. It lists the cross-file references of one var.
-  Give `:sym my.ns/my-fn`, or `:file` and `:form`. Each line shows the file, the
-  line, the enclosing top-level form and the kind: `call`, `alias-call`, `value`
-  or `refer`. The operation uses the clj-kondo analysis, so aliases, `:refer`
-  and shadowing locals are correct. It covers `.clj`, `.cljs` and `.cljc`.
-  `:include-tests false`, `:context true` and `:format :edn` are options.
-
 - Workspace onboarding now writes the Codex Surgeon entry as `required = false`.
   A required entry made Codex refuse to start in every onboarded workspace
   whenever the shared loopback service was down, and `up` or `recover` re-stamped
@@ -94,7 +89,30 @@ is cut.
   same snapshot-bound facts without candidate emission. Cell B remains an
   experimental feasibility fixture, not an admitted performance route.
 
+### Removed
+
+- `bench/native-control/run.sh` and `run-schedule.sh`, the bash benchmark runner: replaced by the `run` and
+  `schedule` subcommands of `bench/native-control/run.clj` (identifiers validated before any filesystem call,
+  cleanup and receipts in try/finally, the process exit code is the run's).
+
+### Added
+
+- The CLI entry appends one line per operation dispatch to `$XDG_STATE_HOME/clj-surgeon/usage.jsonl`, else
+  `$HOME/.local/state/clj-surgeon/usage.jsonl`:
+  time, op, outcome, refusal or error code, duration, repository basename and agent kind. Never arguments,
+  paths or file text. `CLJ_SURGEON_USAGE_LOG=<path>` moves it, `CLJ_SURGEON_USAGE_LOG=off` disables it; the
+  test suite never writes the real log because only the CLI entry logs and tests that spawn it switch it off;
+  benchmark arms switch it off too; ls-tree's refusal path exits inside the op and is not counted
+  explicitly (usage-log boundary tests select temporary files). Mayor's ruling of 2026-11-23 (count use at the source).
+
 ### Fixed
+
+- `:cat :sym` reads only the file whose `ns` form names the namespace. It matched the end of the path, so
+  `util.str/go` could print a form of `solo.util.str`.
+
+- A project with `deps.edn` and `bb.edn` in one folder is read with the source paths of both. Only the build
+  file that was found first counted, so `:ls-tree` and `:cat :sym` could leave out all of `src/`.
+  With `:grep`, `:ls-tree` still reads each build file on its own.
 
 - Namespace split caller requires replace the retired entry at its exact position,
   including unsorted host groups. A live workspace nREPL now runs affected reloads

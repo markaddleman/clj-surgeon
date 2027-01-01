@@ -17,7 +17,10 @@
    [clojure.edn :as edn]
    [clojure.java.io :as io]
    [clojure.string :as str]
-   [clojure.test :refer [deftest is testing]]))
+   [clojure.test :refer [deftest is testing use-fixtures]]))
+
+;; These tests pin budgets as written, also on a GitHub machine.
+(use-fixtures :each (fn [run] (binding [iso/*time-scale* 1] (run))))
 
 (def ^:private walls
   '{clj-surgeon.a-test 400000
@@ -503,6 +506,11 @@
     (is (nil? (bp/namespace-budget-violation 'clj-surgeon.reader-eval-fence-test 900000))
         "900 s is inside the 1 000 000 ms declared override")
     (is (some? (bp/namespace-budget-violation 'clj-surgeon.reader-eval-fence-test 1000001))))
+  (testing "a GitHub machine gets 1.5 times the budget on the SUM too"
+    (binding [iso/*time-scale* 3/2]
+      (is (= [nil "450000 ms budget"]
+             (map #(some->> (bp/namespace-budget-violation 'clj-surgeon.mcp-process-test %) :detail (re-find #"450000 ms budget"))
+                  [450000 450001])))))
   (testing "a lane that does not enforce TEST-ISO-007 never gets the line"
     (is (nil? (bp/namespace-budget-violation 'clj-surgeon.no-lane-test 999999999)))))
 
