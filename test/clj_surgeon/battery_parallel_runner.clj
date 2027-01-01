@@ -102,11 +102,12 @@
 
 (def lane-timeout-ms
   "A lane that has not finished by this wall is DESTROYED, tree and all, and
-   named as a failure. The battery's own TEST-ISO-007 lane ceiling is 1800 s;
+   named as a failure. The battery's own TEST-ISO-007 lane ceiling is 1800 s
+   (longer on a GitHub machine, by the same factor);
    a lane holding at most a fraction of the work and still running past it is
    wedged, and a wedged lane must fail loudly rather than hold the landing
    gate open forever."
-  (long (* 30 60 1000)))
+  (iso/scaled-ms 1800000))
 
 (def default-lanes
   "Lanes when the caller names none. Measured on anvil-server (16 cores,
